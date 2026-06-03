@@ -462,10 +462,9 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// 使用原来的坐标转换方法放到网格中心
-		Vector3 gridCenter = new Vector3(0f, 0f, 0f);
-		this.SetHudPositionFromRelativeLevelPosition(this.clearButton, gridCenter, new Vector3(-45f, 0f, 0f));
-		this.SetHudPositionFromRelativeLevelPosition(this.playButton, gridCenter, new Vector3(45f, 0f, 0f));
+		// 放在网格左侧和网格右侧
+		this.SetHudPositionFromRelativeLevelPosition(this.clearButton, new Vector3((float)WPFMonoBehaviour.levelManager.GridXMin - 1f, 0.5f * (float)(WPFMonoBehaviour.levelManager.GridHeight - 1), 0f), new Vector3(-1.2f, 0f, 0f));
+		this.SetHudPositionFromRelativeLevelPosition(this.playButton, new Vector3((float)WPFMonoBehaviour.levelManager.GridXMax + 1f, 0.5f * (float)(WPFMonoBehaviour.levelManager.GridHeight - 1), 0f), new Vector3(1.2f, 0f, 0f));
 		// 调试输出
 		Debug.Log(string.Concat(new object[]
 		{
