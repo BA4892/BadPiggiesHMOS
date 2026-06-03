@@ -360,13 +360,10 @@ public class IngameCamera : WPFMonoBehaviour
 	{
 		if (ConstructionUI.FreeGridEnabled)
 		{
-			// 自由建造模式下自由拖动/缩放，不拉回视角
-			this.DoPanning();
+			// 自由建造模式下仅允许缩放，不允许拖动视角
 			float zoomDelta2 = this.GetZoomDelta();
 			currentFOV += zoomDelta2;
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
-			Vector3 vector2 = this.GetPanDelta();
-			currentPos += vector2;
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
 			return;
