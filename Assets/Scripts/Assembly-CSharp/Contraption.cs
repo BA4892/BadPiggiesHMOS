@@ -1598,7 +1598,11 @@ public class Contraption : WPFMonoBehaviour
 
     public BasePart SetPartAt(int x, int y, BasePart newPart, bool refreshNeighbours)
     {
-        BasePart basePart = this.RemovePartsAt(x, y);
+        BasePart basePart = null;
+        if (!ConstructionUI.OverlapEnabled)
+        {
+            basePart = this.RemovePartsAt(x, y);
+        }
         newPart.transform.parent = base.transform;
         newPart.contraption = this;
         this.SetPartPos(x, y, newPart);

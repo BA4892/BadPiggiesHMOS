@@ -68,7 +68,7 @@ public class ConstructionUI : WPFMonoBehaviour
     int key = y * 1000 + x;
     if (!this.m_cellMap.ContainsKey(key))
     {
-     Transform cell = Object.Instantiate<Transform>(this.m_cellPrefab);
+     Transform cell = UnityEngine.Object.Instantiate<Transform>(this.m_cellPrefab);
      cell.transform.parent = this.m_cellGridParent;
      cell.localPosition = new Vector3((float)x, (float)y, 1f);
      this.m_cellMap[key] = cell;
@@ -85,7 +85,7 @@ public class ConstructionUI : WPFMonoBehaviour
    Transform cell;
    if (this.m_cellMap.TryGetValue(key, out cell))
    {
-    Object.Destroy(cell.gameObject);
+    UnityEngine.Object.Destroy(cell.gameObject);
     this.m_cellMap.Remove(key);
    }
   }
@@ -1058,7 +1058,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num6 = Mathf.RoundToInt(vector6.x);
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
-			if ((!basePart7 || ConstructionUI.OverlapEnabled) && (pointer.down || (this.m_allowDragPlacement && pointer.dragging)) && partDesc2.useCount < partDesc2.maxCount)
+			if ((!basePart7 || ConstructionUI.OverlapEnabled) && pointer.down && partDesc2.useCount < partDesc2.maxCount)
 			{
 				bool flag2 = this.TryPlacePartAtGridCell(num6, num7, partDesc2);
 				if (flag2)
@@ -1269,7 +1269,10 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			Singleton<SocialGameManager>.Instance.ReportAchievementProgress("grp.THINK_INSIDE_THE_BOX", 100.0);
 		}
-		this.ClearCollidingParts(coordX, coordY, component);
+		if (!ConstructionUI.OverlapEnabled)
+		{
+			this.ClearCollidingParts(coordX, coordY, component);
+		}
 		component.PrePlaced();
 		BasePart basePart2 = this.m_contraption.SetPartAt(coordX, coordY, component, autoalign);
 		if (autoalign)
