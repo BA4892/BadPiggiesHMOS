@@ -93,7 +93,6 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			if (partDesc.part.m_partType == partType)
 			{
-				partDesc.maxCount += count;
 				EventManager.Send<PartCountChanged>(new PartCountChanged(partType, partDesc.CurrentCount));
 			}
 		}
@@ -1352,7 +1351,7 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			get
 			{
-				return this.maxCount - this.useCount;
+				return this.useCount;
 			}
 		}
 
