@@ -416,16 +416,17 @@ public class IngameCamera : WPFMonoBehaviour
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
-			// 网格视觉图案跟随相机视角的中心，保持与实际网格对齐（整数偏移）
+			// 网格视觉图案跟随相机视角中心，偏移四舍五入到整数保证与实际建造网格对齐
 			if (WPFMonoBehaviour.levelManager?.ConstructionUI != null)
 			{
 				Transform gridParent = WPFMonoBehaviour.levelManager.ConstructionUI.transform.Find("Grid");
 				if (gridParent != null)
 				{
-					Vector3 cameraCenter = new Vector3(Mathf.Round(currentPos.x), Mathf.Round(currentPos.y), 0f);
-					Vector3 fixedOrigin = WPFMonoBehaviour.levelManager.ConstructionUI.transform.position;
-					Vector3 offset = cameraCenter - fixedOrigin;
-					gridParent.localPosition = new Vector3(offset.x, offset.y, 0f);
+					Vector3 origin = WPFMonoBehaviour.levelManager.ConstructionUI.transform.position;
+					gridParent.localPosition = new Vector3(
+						Mathf.Round(currentPos.x - origin.x),
+						Mathf.Round(currentPos.y - origin.y),
+						0f);
 				}
 			}
 			return;
