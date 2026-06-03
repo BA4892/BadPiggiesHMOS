@@ -186,7 +186,7 @@ public class ConstructionUI : WPFMonoBehaviour
 							partDesc.coordY = num2;
 							partDesc.useCount = 0;
 							partDesc.originalMaxCount = partTypeCount;
-							partDesc.maxCount = int.MaxValue;
+							partDesc.maxCount = (InfinitePartsEnabled ? int.MaxValue : partTypeCount);
 							partDesc.customPartIndex = 0;
 							if (WPFMonoBehaviour.levelManager.m_sandbox && !(WPFMonoBehaviour.levelManager.CurrentGameMode is CakeRaceMode))
 							{
@@ -363,7 +363,7 @@ public class ConstructionUI : WPFMonoBehaviour
 							partDesc.coordY = num2;
 							partDesc.useCount = WPFMonoBehaviour.levelManager.ContraptionProto.GetPartCount(component.m_partType);
 							partDesc.originalMaxCount = partTypeCount;
-							partDesc.maxCount = int.MaxValue;
+							partDesc.maxCount = (InfinitePartsEnabled ? int.MaxValue : partTypeCount);
 							partDesc.customPartIndex = 0;
 							if (WPFMonoBehaviour.levelManager.m_sandbox)
 							{

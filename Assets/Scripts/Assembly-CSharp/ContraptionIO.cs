@@ -30,11 +30,18 @@ public class ContraptionIO : WPFMonoBehaviour
 		{
 			float btnSize = 60f;
 			float margin = 10f;
-			if (GUI.Button(new Rect(Screen.width - btnSize - margin, (Screen.height - btnSize) / 2f, btnSize, btnSize), "载具"))
+			float cx = Screen.width - btnSize - margin;
+			float cy = (Screen.height - btnSize) / 2f;
+			if (GUI.Button(new Rect(cx, cy, btnSize, btnSize), "载具"))
 			{
 				this.m_panelOpen = true;
 				this.m_panelMode = PanelMode.Main;
 				this.BlockGameInput(true);
+			}
+			string toggleLabel = ConstructionUI.InfinitePartsEnabled ? "∞" : "限";
+			if (GUI.Button(new Rect(cx, cy + btnSize + margin, btnSize, btnSize), toggleLabel))
+			{
+				ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 			}
 		}
 		else
@@ -51,7 +58,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		switch (this.m_panelMode)
 		{
 			case PanelMode.Main:
-				panelH = 260f;
+				panelH = 200f;
 				break;
 			case PanelMode.Save:
 				panelH = 260f;
@@ -104,13 +111,6 @@ public class ContraptionIO : WPFMonoBehaviour
 		{
 			RefreshFileList();
 			this.m_panelMode = PanelMode.Load;
-		}
-		cy += bh + 10f;
-
-		string toggleLabel = ConstructionUI.InfinitePartsEnabled ? "∞  无限零件 [开]" : "∞  无限零件 [关]";
-		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), toggleLabel))
-		{
-			ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 		}
 		cy += bh + 10f;
 
