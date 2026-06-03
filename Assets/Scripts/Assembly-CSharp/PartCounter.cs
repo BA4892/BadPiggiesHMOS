@@ -20,10 +20,15 @@ public class PartCounter : MonoBehaviour
 
 	private void ReceivePartCountChangedEvent(PartCountChanged data)
 	{
-		if (data.partType == this.m_partType)
-		{
-			this.m_textMesh.text = data.count.ToString();
-			GameObject icon = base.transform.parent.GetComponent<DraggableButton>().Icon;
+	 if (data.partType == this.m_partType)
+	 {
+	  int displayCount = data.count;
+	  if (!ConstructionUI.InfinitePartsEnabled && displayCount <= 0)
+	  {
+	   displayCount = 0;
+	  }
+	  this.m_textMesh.text = displayCount.ToString();
+	  GameObject icon = base.transform.parent.GetComponent<DraggableButton>().Icon;
 			if (icon)
 			{
 				Renderer[] componentsInChildren = icon.GetComponentsInChildren<Renderer>();
@@ -53,7 +58,7 @@ public class PartCounter : MonoBehaviour
 			}
 		}
 		Material result;
-		if (index == 0 && !ConstructionUI.InfinitePartsEnabled)
+		if (index <= 0 && !ConstructionUI.InfinitePartsEnabled)
 		{
 			if (num == 0)
 			{
