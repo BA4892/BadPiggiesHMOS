@@ -2,6 +2,7 @@
 
 public class ProgressResetButton : MonoBehaviour
 {
+	private GUISkin m_skin;
 	private float m_guiScale = 1f;
 	private bool m_skinInitialized;
 
@@ -11,6 +12,7 @@ public class ProgressResetButton : MonoBehaviour
 		{
 			if (!this.m_skinInitialized)
 			{
+				this.m_skin = GUI.skin;
 				float dpi = Screen.dpi;
 				if (dpi > 1f)
 				{
@@ -21,6 +23,19 @@ public class ProgressResetButton : MonoBehaviour
 					this.m_guiScale = (float)Screen.height / 1080f;
 				}
 				this.m_guiScale = Mathf.Clamp(this.m_guiScale, 1f, 3.5f);
+
+				int fontSize;
+				if (dpi > 1f)
+				{
+					fontSize = Mathf.FloorToInt(0.1f * dpi + 2f);
+				}
+				else
+				{
+					fontSize = Mathf.RoundToInt(13f * (float)Screen.height / 1080f);
+				}
+				fontSize = Mathf.Max(fontSize, 13);
+				this.m_skin.button.fontSize = fontSize;
+				this.m_skin.label.fontSize = fontSize;
 				this.m_skinInitialized = true;
 			}
 			float s = this.m_guiScale;

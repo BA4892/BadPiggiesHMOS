@@ -77,8 +77,10 @@ public class CheatsUtility : WPFMonoBehaviour
 			}
 			else
 			{
-				this.cheatSkin.label.fontSize = Mathf.FloorToInt(15f);
-				this.cheatSkin.button.fontSize = Mathf.FloorToInt(15f);
+				int fallbackSize = Mathf.RoundToInt(15f * (float)Screen.height / 1080f);
+				fallbackSize = Mathf.Max(fallbackSize, 15);
+				this.cheatSkin.label.fontSize = fallbackSize;
+				this.cheatSkin.button.fontSize = fallbackSize;
 			}
 			this.cheatSkin.button.wordWrap = true;
 			GUI.skin.verticalScrollbar.fixedWidth = (float)Screen.width * 0.05f;
