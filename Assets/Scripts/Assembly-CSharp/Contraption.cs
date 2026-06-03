@@ -1485,6 +1485,11 @@ public class Contraption : WPFMonoBehaviour
     {
         int key = x + (y << 16);
         BasePart result;
+        if (ConstructionUI.OverlapEnabled && this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
+        {
+            result = stack.Peek();
+            return result;
+        }
         this.m_partMap.TryGetValue(key, out result);
         return result;
     }
@@ -1605,7 +1610,24 @@ public class Contraption : WPFMonoBehaviour
         }
         newPart.transform.parent = base.transform;
         newPart.contraption = this;
-        this.SetPartPos(x, y, newPart);
+        if (!ConstructionUI.OverlapEnabled || !this.m_partMap.ContainsKey(x + (y << 16)))
+        {
+            this.SetPartPos(x, y, newPart);
+        }
+        else
+        {
+            int key = x + (y << 16);
+            if (!this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack))
+            {
+                stack = new Stack<BasePart>();
+                this.m_overlapParts[key] = stack;
+            }
+            stack.Push(newPart);
+            newPart.m_coordX = x;
+            newPart.m_coordY = y;
+            float num = -(float)(x + 2 * y) / 100000f;
+            newPart.transform.localPosition = new Vector3((float)x, (float)y, -0.1f + newPart.m_ZOffset + num);
+        }
         this.m_parts.Add(newPart);
         if (newPart.m_partType == BasePart.PartType.Pig && this.m_hasSuperMagnet)
         {
@@ -1691,7 +1713,23 @@ public class Contraption : WPFMonoBehaviour
 
     public BasePart RemovePartAt(int x, int y)
     {
-        BasePart basePart = this.FindPartAt(x, y);
+        int key = x + (y << 16);
+        BasePart basePart = null;
+        if (ConstructionUI.OverlapEnabled && this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
+        {
+            basePart = stack.Pop();
+            if (stack.Count == 0)
+            {
+                this.m_overlapParts.Remove(key);
+            }
+            if (basePart)
+            {
+                this.m_parts.Remove(basePart);
+            }
+            this.RefreshNeighbours(x, y);
+            return basePart;
+        }
+        basePart = this.FindPartAt(x, y);
         if (basePart)
         {
             BasePart enclosedPart = basePart.enclosedPart;
@@ -1712,6 +1750,16 @@ public class Contraption : WPFMonoBehaviour
             this.m_parts.Remove(basePart);
         }
         this.RefreshNeighbours(x, y);
+        if (ConstructionUI.OverlapEnabled && basePart && this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack2) && stack2.Count > 0)
+        {
+            BasePart promoted = stack2.Pop();
+            if (stack2.Count == 0)
+            {
+                this.m_overlapParts.Remove(key);
+            }
+            this.SetPartPos(x, y, promoted);
+            basePart = promoted;
+        }
         return basePart;
     }
 
@@ -2321,6 +2369,8 @@ public class Contraption : WPFMonoBehaviour
     protected List<BasePart> m_parts = new List<BasePart>();
 
     protected Dictionary<int, BasePart> m_partMap = new Dictionary<int, BasePart>();
+
+    protected readonly Dictionary<int, Stack<BasePart>> m_overlapParts = new Dictionary<int, Stack<BasePart>>();
 
     protected List<BasePart> m_integralParts = new List<BasePart>();
 
