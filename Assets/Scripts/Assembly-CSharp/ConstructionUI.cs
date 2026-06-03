@@ -6,6 +6,8 @@ public class ConstructionUI : WPFMonoBehaviour
 {
  public static bool InfinitePartsEnabled { get; set; } = true;
 
+ public static bool FreeGridEnabled { get; set; } = false;
+
  private HashSet<BasePart.PartType> m_addedPartTypes = new HashSet<BasePart.PartType>();
 
  public static void SetInfiniteParts(bool enabled)

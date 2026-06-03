@@ -1072,14 +1072,21 @@ public sealed class LevelManager : WPFMonoBehaviour
 
     public bool CanPlacePartAtGridCell(int x, int y)
     {
-        if (x < this.m_gridXmin || x > this.m_gridXmax || y < 0 || y >= this.m_gridHeight)
-        {
-            return false;
-        }
-        int index = this.m_gridHeight - y - 1;
-        int num = x - this.m_gridXmin;
-        int num2 = this.CurrentConstructionGridRows[index];
-        return (num2 & 1 << num) != 0;
+     if (!ConstructionUI.FreeGridEnabled)
+     {
+      if (x < this.m_gridXmin || x > this.m_gridXmax || y < 0 || y >= this.m_gridHeight)
+      {
+       return false;
+      }
+     }
+     if (x >= this.m_gridXmin && x <= this.m_gridXmax && y >= 0 && y < this.m_gridHeight)
+     {
+      int index = this.m_gridHeight - y - 1;
+      int num = x - this.m_gridXmin;
+      int num2 = this.CurrentConstructionGridRows[index];
+      return (num2 & 1 << num) != 0;
+     }
+     return true;
     }
 
     public BasePart BuildPart(ContraptionDataset.ContraptionDatasetUnit cdu, BasePart partPrefab)

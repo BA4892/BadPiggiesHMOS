@@ -44,6 +44,12 @@ public class ContraptionIO : WPFMonoBehaviour
 			{
 				ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 			}
+			float gridToggleW = 140f;
+			string gridLabel = ConstructionUI.FreeGridEnabled ? "自由建造开启" : "自由建造关闭";
+			if (GUI.Button(new Rect(Screen.width - gridToggleW - margin, cy + (btnSize + margin) * 2f, gridToggleW, btnSize), gridLabel))
+			{
+				ConstructionUI.FreeGridEnabled = !ConstructionUI.FreeGridEnabled;
+			}
 		}
 		else
 		{
