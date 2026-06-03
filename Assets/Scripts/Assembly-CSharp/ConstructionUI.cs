@@ -1636,8 +1636,6 @@ public class ConstructionUI : WPFMonoBehaviour
 	private bool m_useDragOffset = true;
 
 	private Vector3 m_dragOffset;
-	private Vector3 m_buttonDragOffset;
-	private GameObject m_draggingButton;
 
 	private Vector3 m_dragIconOffset = Vector3.zero;
 
