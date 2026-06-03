@@ -367,11 +367,15 @@ public class IngameCamera : WPFMonoBehaviour
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
-			// 将建造网格（ConstructionUI）移动到相机中心，四舍五入到整数
+			// 将建造网格（ConstructionUI）和零件容器（ContraptionProto）移动到相机中心，四舍五入到整数
 			if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
 			{
 				Vector3 gridPos = new Vector3(Mathf.Round(currentPos.x), Mathf.Round(currentPos.y), WPFMonoBehaviour.levelManager.ConstructionUI.transform.position.z);
 				WPFMonoBehaviour.levelManager.ConstructionUI.transform.position = gridPos;
+				if (WPFMonoBehaviour.levelManager.ContraptionProto != null)
+				{
+					WPFMonoBehaviour.levelManager.ContraptionProto.transform.position = gridPos;
+				}
 			}
 			return;
 		}
