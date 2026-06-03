@@ -462,31 +462,51 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		GameObject ingameGui = GameObject.Find("InGameGUI");
-		Transform pauseBtn = null;
-		if (ingameGui != null)
+		// 放在屏幕中心
+		Camera hudCam = WPFMonoBehaviour.hudCamera;
+		if (hudCam == null) return;
+		float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
+		Vector3 center = hudCam.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, distance));
+		center.z = this.playButton.transform.position.z;
+		// 首次定位：居中，间隔 90
+		this.clearButton.transform.position = new Vector3(center.x - 45f, center.y, this.clearButton.transform.position.z);
+		this.playButton.transform.position = new Vector3(center.x + 45f, center.y, this.playButton.transform.position.z);
+		// 拖拽逻辑：鼠标拖动按钮时跟随并输出位置
+		this.DragButton(this.clearButton, "ClearButton");
+		this.DragButton(this.playButton, "PlayButton");
+	}
+
+	private void DragButton(GameObject btn, string label)
+	{
+		if (btn == null) return;
+		// 检测鼠标按下 + 悬停
+		if (Input.GetMouseButtonDown(0))
 		{
-			pauseBtn = ingameGui.transform.Find("InGameBuildMenu").Find("PauseButton");
+			Vector3 mousePos = WPFMonoBehaviour.hudCamera.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, btn.transform.position.z - WPFMonoBehaviour.hudCamera.transform.position.z));
+			Collider2D hit = Physics2D.OverlapPoint(mousePos);
+			if (hit != null && hit.transform.IsChildOf(btn.transform))
+			{
+				this.m_draggingButton = btn;
+				this.m_buttonDragOffset = btn.transform.position - mousePos;
+			}
 		}
-		// 有暂停按钮则以它为锚点，否则用视口左上角
-		Vector3 anchorPos;
-		if (pauseBtn != null)
+		if (Input.GetMouseButton(0) && this.m_draggingButton == btn)
 		{
-			anchorPos = pauseBtn.position;
+			Vector3 mousePos = WPFMonoBehaviour.hudCamera.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, btn.transform.position.z - WPFMonoBehaviour.hudCamera.transform.position.z));
+			btn.transform.position = mousePos + this.m_buttonDragOffset;
+			Debug.Log(string.Concat(new object[]
+			{
+				label,
+				" 位置: X=",
+				btn.transform.position.x,
+				" Y=",
+				btn.transform.position.y
+			}));
 		}
-		else
+		if (Input.GetMouseButtonUp(0) && this.m_draggingButton == btn)
 		{
-			Camera hudCam = WPFMonoBehaviour.hudCamera;
-			if (hudCam == null) return;
-			float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
-			anchorPos = hudCam.ViewportToWorldPoint(new Vector3(0.03f, 0.93f, distance));
+			this.m_draggingButton = null;
 		}
-		anchorPos.z = this.playButton.transform.position.z;
-		// 摆放顺序：PauseButton | ClearButton | PlayButton
-		Vector3 clearPos = new Vector3(anchorPos.x + 80f, anchorPos.y, this.clearButton.transform.position.z);
-		Vector3 playPos = new Vector3(clearPos.x + 90f, anchorPos.y, this.playButton.transform.position.z);
-		this.clearButton.transform.position = clearPos;
-		this.playButton.transform.position = playPos;
 	}
 
 	public void CheckUnlockedParts()
@@ -1611,6 +1631,8 @@ public class ConstructionUI : WPFMonoBehaviour
 	private bool m_useDragOffset = true;
 
 	private Vector3 m_dragOffset;
+	private Vector3 m_buttonDragOffset;
+	private GameObject m_draggingButton;
 
 	private Vector3 m_dragIconOffset = Vector3.zero;
 
