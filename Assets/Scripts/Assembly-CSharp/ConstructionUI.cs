@@ -914,9 +914,16 @@ public class ConstructionUI : WPFMonoBehaviour
 	{
 		Vector3 mousePos = UnityEngine.Input.mousePosition;
 
-		// Check uGUI via GraphicRaycaster
+		// Check uGUI via EventSystem
 		if (EventSystem.current != null)
 		{
+			try
+			{
+				if (EventSystem.current.IsPointerOverGameObject())
+					return true;
+			}
+			catch { }
+
 			PointerEventData pointerData = new PointerEventData(EventSystem.current);
 			pointerData.position = mousePos;
 			GraphicRaycaster[] raycasters = UnityEngine.Object.FindObjectsOfType<GraphicRaycaster>();
@@ -928,31 +935,67 @@ public class ConstructionUI : WPFMonoBehaviour
 					List<RaycastResult> results = new List<RaycastResult>();
 					raycaster.Raycast(pointerData, results);
 					if (results.Count > 0)
-					{
 						return true;
-					}
 				}
 			}
 		}
 
-		// Check collider-based UI (legacy buttons with colliders)
-		if (Camera.main != null)
+		// Raycast from ALL cameras (main + HUD) to catch buttons on any camera
+		Camera[] allCameras = UnityEngine.Object.FindObjectsOfType<Camera>();
+		foreach (Camera cam in allCameras)
 		{
-			Ray ray = Camera.main.ScreenPointToRay(mousePos);
+			Ray ray = cam.ScreenPointToRay(mousePos);
 			RaycastHit hitInfo;
-			if (Physics.Raycast(ray, out hitInfo, 100f))
+			if (Physics.Raycast(ray, out hitInfo, cam.farClipPlane))
 			{
 				Transform t = hitInfo.collider.transform;
 				while (t != null)
 				{
 					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
-					{
 						return true;
-					}
 					t = t.parent;
 				}
 			}
 		}
+
+		// Check ANY 3D collider at world-space position (same logic as HandleDragging)
+		if (Camera.main != null)
+		{
+			Vector3 worldPos = WPFMonoBehaviour.ScreenToZ0(mousePos);
+			Collider[] colliders = Physics.OverlapSphere(worldPos, 0.5f);
+			foreach (Collider col in colliders)
+			{
+				Transform t = col.transform;
+				while (t != null)
+				{
+					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
+						return true;
+					t = t.parent;
+				}
+			}
+		}
+
+		// Check ANY 2D collider at world-space position
+		if (Camera.main != null)
+		{
+			Vector2 worldPos2D = WPFMonoBehaviour.ScreenToZ0(mousePos);
+			Collider2D[] colliders2D = Physics2D.OverlapPointAll(worldPos2D);
+			foreach (Collider2D col2D in colliders2D)
+			{
+				Transform t = col2D.transform;
+				while (t != null)
+				{
+					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
+						return true;
+					t = t.parent;
+				}
+			}
+		}
+
+		// Check GuiManager Widget system
+		GuiManager.Pointer ptr = GuiManager.GetPointer();
+		if (ptr.onWidget && ptr.down)
+			return true;
 
 		return false;
 	}
