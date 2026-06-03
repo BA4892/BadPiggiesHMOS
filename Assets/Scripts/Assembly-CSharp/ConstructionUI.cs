@@ -462,35 +462,18 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		Transform buildMenuTransform = this.playButton.transform.parent;
-		// 以暂停按钮位置为基准
-		Transform pauseBtn = buildMenuTransform.Find("PauseButton");
-		if (pauseBtn == null)
+		// 计算屏幕左上角在 HUD 世界空间的坐标
+		Camera hudCam = WPFMonoBehaviour.hudCamera;
+		if (hudCam == null)
 		{
 			return;
 		}
-		// 跳过蓝图按钮（如果有）占据的宽度
-		float blueprintWidth = 0f;
-		Transform blueprintBtn = buildMenuTransform.Find("autoBuildButton");
-		if (blueprintBtn != null && blueprintBtn.gameObject.activeInHierarchy)
-		{
-			Renderer bpRend = blueprintBtn.GetComponent<Renderer>();
-			blueprintWidth = ((bpRend != null) ? bpRend.bounds.size.x : 50f) + 5f;
-		}
-		else
-		{
-			Transform superBpBtn = buildMenuTransform.Find("SuperBuildSelection");
-			if (superBpBtn != null && superBpBtn.gameObject.activeInHierarchy)
-			{
-				Renderer sbRend = superBpBtn.GetComponent<Renderer>();
-				blueprintWidth = ((sbRend != null) ? sbRend.bounds.size.x : 50f) + 5f;
-			}
-		}
-		// 摆放顺序：PauseButton | Blueprint(可选) | ClearButton | PlayButton
-		float pitch = 12f;
-		Vector3 basePos = pauseBtn.position;
-		Vector3 clearPos = new Vector3(basePos.x + blueprintWidth + pitch, basePos.y, this.clearButton.transform.position.z);
-		Vector3 playPos = new Vector3(clearPos.x + 90f, basePos.y, this.playButton.transform.position.z);
+		float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
+		Vector3 topLeftWorld = hudCam.ScreenToWorldPoint(new Vector3(10f, (float)Screen.height - 10f, distance));
+		topLeftWorld.z = this.playButton.transform.position.z;
+		// 摆放顺序：ClearButton | PlayButton
+		Vector3 clearPos = new Vector3(topLeftWorld.x, topLeftWorld.y, this.clearButton.transform.position.z);
+		Vector3 playPos = new Vector3(topLeftWorld.x + 90f, topLeftWorld.y, this.playButton.transform.position.z);
 		this.clearButton.transform.position = clearPos;
 		this.playButton.transform.position = playPos;
 	}
