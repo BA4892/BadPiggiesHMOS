@@ -288,7 +288,23 @@ public class IngameCamera : WPFMonoBehaviour
 			case LevelManager.GameState.Running:
 				if (!WPFMonoBehaviour.levelManager.ContraptionRunning.m_cameraTarget || GameTime.DeltaTime == 0f)
 				{
-					return;
+					// 无猪开局时切换到自由相机模式，允许自由拖动/缩放
+					if (this.m_state != IngameCamera.CameraState.Preview)
+					{
+						this.m_state = IngameCamera.CameraState.Preview;
+						this.m_freeCameraMode = true;
+						this.m_autoZoomEnabled = false;
+						this.panPosition = Vector3.zero;
+						this.m_mouseZoomDelta = 0f;
+					}
+					this.DoPanning();
+					float zoomDelta2 = this.GetZoomDelta();
+					float num3 = this.currentFOV;
+					this.currentFOV += zoomDelta2;
+					this.currentFOV = Mathf.Clamp(this.currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
+					Vector3 vector2 = this.GetPanDelta();
+					this.currentPos += vector2;
+					break;
 				}
 				if (this.m_state != IngameCamera.CameraState.Follow)
 				{

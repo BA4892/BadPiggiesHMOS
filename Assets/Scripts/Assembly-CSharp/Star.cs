@@ -19,9 +19,13 @@ public class Star : WPFMonoBehaviour
 			return;
 		}
 		BasePart component = t.GetComponent<BasePart>();
-		if ((component != null && (component.m_partType == BasePart.PartType.Balloon || component.m_partType == BasePart.PartType.Balloons2 || component.m_partType == BasePart.PartType.Balloons3)) || Vector3.Distance(t.position, WPFMonoBehaviour.levelManager.ContraptionRunning.m_cameraTarget.transform.position) > 2f)
+		if (component != null && (component.m_partType == BasePart.PartType.Balloon || component.m_partType == BasePart.PartType.Balloons2 || component.m_partType == BasePart.PartType.Balloons3))
 		{
-			return;
+		 return;
+		}
+		if (WPFMonoBehaviour.levelManager.ContraptionRunning.m_cameraTarget == null || Vector3.Distance(t.position, WPFMonoBehaviour.levelManager.ContraptionRunning.m_cameraTarget.transform.position) > 2f)
+		{
+		 return;
 		}
 		this.m_isTriggered = true;
 		base.StartCoroutine(this.PlayAnimation());

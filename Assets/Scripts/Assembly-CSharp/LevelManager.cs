@@ -1238,7 +1238,7 @@ public sealed class LevelManager : WPFMonoBehaviour
         {
             this.TimeElapsed += Time.deltaTime;
         }
-        else if (Vector3.Distance(this.ContraptionRunning.FindPig().transform.position, this.PigStartPosition) >= 1f)
+        else if (this.ContraptionRunning.FindPig() != null && Vector3.Distance(this.ContraptionRunning.FindPig().transform.position, this.PigStartPosition) >= 1f)
         {
             this.m_timeStarted = true;
         }

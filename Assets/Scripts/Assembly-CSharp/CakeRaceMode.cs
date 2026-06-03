@@ -244,7 +244,7 @@ public class CakeRaceMode : GameMode
             }
             else
             {
-                this.timeRunning = ((base.ContraptionRunning.FindPig().transform.position - this.levelManager.PigStartPosition).magnitude >= 1f);
+                this.timeRunning = (base.ContraptionRunning.FindPig() != null && (base.ContraptionRunning.FindPig().transform.position - this.levelManager.PigStartPosition).magnitude >= 1f);
                 if (this.timeRunning)
                 {
                     EventManager.Send(new UIEvent(UIEvent.Type.CakeRaceTimerStarted));
