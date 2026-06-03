@@ -462,18 +462,16 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// 计算屏幕左上角在 HUD 世界空间的坐标
-		Camera hudCam = WPFMonoBehaviour.hudCamera;
-		if (hudCam == null)
+		// 以暂停按钮的 Y 为准
+		Transform buildMenuTransform = this.playButton.transform.parent;
+		Transform pauseBtn = buildMenuTransform.Find("PauseButton");
+		if (pauseBtn == null)
 		{
 			return;
 		}
-		float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
-		Vector3 topLeftWorld = hudCam.ScreenToWorldPoint(new Vector3(10f, (float)Screen.height - 10f, distance));
-		topLeftWorld.z = this.playButton.transform.position.z;
-		// 摆放顺序：ClearButton | PlayButton
-		Vector3 clearPos = new Vector3(topLeftWorld.x, topLeftWorld.y, this.clearButton.transform.position.z);
-		Vector3 playPos = new Vector3(topLeftWorld.x + 90f, topLeftWorld.y, this.playButton.transform.position.z);
+		// 摆放顺序：PauseButton | ClearButton | PlayButton
+		Vector3 clearPos = new Vector3(pauseBtn.position.x + 80f, pauseBtn.position.y, this.clearButton.transform.position.z);
+		Vector3 playPos = new Vector3(clearPos.x + 90f, pauseBtn.position.y, this.playButton.transform.position.z);
 		this.clearButton.transform.position = clearPos;
 		this.playButton.transform.position = playPos;
 	}
