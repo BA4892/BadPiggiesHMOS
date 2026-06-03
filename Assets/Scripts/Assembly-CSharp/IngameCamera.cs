@@ -267,11 +267,21 @@ public class IngameCamera : WPFMonoBehaviour
 			   {
 			    this.panPosition = Vector3.zero;
 			   }
-			   // 自由建造模式从运行/继续回到建造时，平滑过渡到上次保存的自由相机位置
-			   if (ConstructionUI.FreeGridEnabled && this.m_state != IngameCamera.CameraState.Preview && m_hasSavedFreeBuildPosition)
+			   // 自由建造：首次进入关卡直接跳到保存位置；从运行返回时平滑过渡
+			   if (ConstructionUI.FreeGridEnabled && m_hasSavedFreeBuildPosition)
 			   {
-			    this.m_freeBuildTargetPosition = m_savedFreeBuildPosition;
-			    this.m_transitioningToFreeBuildPosition = true;
+			    if (this.m_justExitedPreview)
+			    {
+			     // 首次进入关卡：直接跳转，无动画
+			     this.currentPos = m_savedFreeBuildPosition;
+			     this.m_justExitedPreview = false;
+			    }
+			    else if (this.m_state == IngameCamera.CameraState.Follow)
+			    {
+			     // 从运行/继续回到建造：平滑过渡
+			     this.m_freeBuildTargetPosition = m_savedFreeBuildPosition;
+			     this.m_transitioningToFreeBuildPosition = true;
+			    }
 			   }
 			   this.m_state = IngameCamera.CameraState.Building;
 			  }
@@ -280,6 +290,7 @@ public class IngameCamera : WPFMonoBehaviour
 			case LevelManager.GameState.Preview:
 			 this.currentPos = this.m_cameraPreview.ControlPoints[0].position;
 			 this.currentFOV = this.m_cameraPreview.ControlPoints[0].zoom;
+			 this.m_justExitedPreview = true;
 			 break;
 			case LevelManager.GameState.PreviewMoving:
 			 this.m_cameraPreview.UpdateCameraPreview(ref this.currentPos, ref this.currentFOV);
@@ -976,6 +987,7 @@ public class IngameCamera : WPFMonoBehaviour
 	private static bool m_hasSavedFreeBuildPosition;
 	private Vector3 m_freeBuildTargetPosition;
 	private bool m_transitioningToFreeBuildPosition;
+	private bool m_justExitedPreview;
 
 	private void OnDestroy()
 	{

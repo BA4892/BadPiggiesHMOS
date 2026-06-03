@@ -1219,6 +1219,12 @@ public sealed class LevelManager : WPFMonoBehaviour
 
     private void UpdatePreview()
     {
+        // 自由建造模式下跳过初始镜头环视动画，直接进入建造
+        if (ConstructionUI.FreeGridEnabled)
+        {
+            this.CameraPreviewDone();
+            return;
+        }
         this.m_previewTime += Time.deltaTime * this.m_previewSpeed;
         bool flag = Input.touchCount > 0 || Input.GetMouseButtonDown(0);
         if (this.m_previewTime > this.m_previewWaitTime || flag)
@@ -1229,6 +1235,12 @@ public sealed class LevelManager : WPFMonoBehaviour
 
     private void UpdatePreviewMoving()
     {
+        // 自由建造模式下跳过环移动画
+        if (ConstructionUI.FreeGridEnabled)
+        {
+            this.CameraPreviewDone();
+            return;
+        }
         this.m_previewTime += Time.deltaTime * this.m_previewSpeed;
     }
 
