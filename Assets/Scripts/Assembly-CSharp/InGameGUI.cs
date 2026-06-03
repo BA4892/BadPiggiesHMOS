@@ -9,11 +9,11 @@ public class InGameGUI : MonoBehaviour
 
  [SerializeField]
  [Tooltip("最小缩放限制")]
- private float m_minScale = 0.8f;
+ private float m_minScale = 1f;
 
  [SerializeField]
  [Tooltip("最大缩放限制")]
- private float m_maxScale = 1.8f;
+ private float m_maxScale = 3.5f;
 
  [SerializeField]
  [Tooltip("仅非桌面平台生效")]
@@ -116,9 +116,20 @@ public class InGameGUI : MonoBehaviour
 		{
 			return;
 		}
-		this.m_viewportScale = (float)Screen.height / m_referenceHeight;
+		// 借鉴修改器菜单(CheatsUtility)的 DPI 感知缩放算法
+		float dpi = Screen.dpi;
+		if (dpi > 1f)
+		{
+			// DPI 基准：160dpi = 1x，例如 400dpi → 2.5x
+			this.m_viewportScale = dpi / 160f;
+		}
+		else
+		{
+			// 无 DPI 信息时回退到基于屏幕高度的计算
+			this.m_viewportScale = (float)Screen.height / m_referenceHeight;
+		}
 		this.m_viewportScale = Mathf.Clamp(this.m_viewportScale, m_minScale, m_maxScale);
-		// 移动设备屏幕像素密度高但物理尺寸小，额外增大缩放
+		// 移动设备强制最低 1.5x（物理小屏幕需要更大缩放）
 		if (DeviceInfo.ActiveDeviceFamily != DeviceInfo.DeviceFamily.Pc)
 		{
 			this.m_viewportScale = Mathf.Max(this.m_viewportScale, 1.5f);
@@ -127,10 +138,18 @@ public class InGameGUI : MonoBehaviour
 		{
 			return;
 		}
-		// 缩放所有子菜单（从各自中心缩放，不影响其他菜单位置）
+		// 对每个子菜单：有 Canvas 就用 canvas.scaleFactor，否则缩放 localScale
 		foreach (Transform child in base.transform)
 		{
-			child.localScale = Vector3.one * this.m_viewportScale;
+			Canvas canvas = child.GetComponent<Canvas>();
+			if (canvas != null)
+			{
+				canvas.scaleFactor = this.m_viewportScale;
+			}
+			else
+			{
+				child.localScale = Vector3.one * this.m_viewportScale;
+			}
 		}
 	}
 

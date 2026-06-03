@@ -1,0 +1,9 @@
+fix: InGameGUI 视口缩放改为 DPI 感知，借鉴修改器菜单(CheatsUtility)
+
+- 主算法改为 Screen.dpi / 160 (160dpi 基准)，例 400dpi → 2.5x
+- 无 DPI 时回退到 Screen.height / referenceHeight
+- m_minScale 提升至 1.0, m_maxScale 提升至 3.5
+- Canvas 子菜单用 canvas.scaleFactor，非 Canvas 用 localScale
+- 移动端强制最低 1.5x 不变
+
+Co-Authored-By: AtomCode (deepseek-v4-flash) <noreply@atomgit.com>
