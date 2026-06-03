@@ -17,6 +17,9 @@ public class ConstructionUI : WPFMonoBehaviour
  private Transform m_cellGridParent;
  private HashSet<int> m_extraCellKeys = new HashSet<int>();
 
+ private int m_lastDragPlaceX = int.MinValue;
+ private int m_lastDragPlaceY = int.MinValue;
+
  public static void SetInfiniteParts(bool enabled)
  {
   InfinitePartsEnabled = enabled;
@@ -1078,8 +1081,11 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num6 = Mathf.RoundToInt(vector6.x);
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
-			if ((!basePart7 || ConstructionUI.OverlapEnabled) && pointer.down && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
+			bool isDragPlace = (this.m_allowDragPlacement && pointer.dragging) && (num6 != this.m_lastDragPlaceX || num7 != this.m_lastDragPlaceY);
+			if ((!basePart7 || ConstructionUI.OverlapEnabled) && (pointer.down || isDragPlace) && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
 			{
+				this.m_lastDragPlaceX = num6;
+				this.m_lastDragPlaceY = num7;
 				bool flag2 = this.TryPlacePartAtGridCell(num6, num7, partDesc2);
 				if (flag2)
 				{
