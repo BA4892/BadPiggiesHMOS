@@ -11,6 +11,8 @@ public class ConstructionUI : WPFMonoBehaviour
 
  public static bool OverlapEnabled { get; set; } = false;
 
+ public static bool BlockInput { get; set; } = false;
+
  private HashSet<BasePart.PartType> m_addedPartTypes = new HashSet<BasePart.PartType>();
  private Transform m_cellGridParent;
  private HashSet<int> m_extraCellKeys = new HashSet<int>();
@@ -898,16 +900,24 @@ public class ConstructionUI : WPFMonoBehaviour
 
 	private bool IsOverGameUI()
 	{
-		if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+		if (EventSystem.current == null)
 		{
-			return true;
+			return false;
 		}
-		return false;
+		PointerEventData pointerData = new PointerEventData(EventSystem.current);
+		pointerData.position = UnityEngine.Input.mousePosition;
+		List<RaycastResult> results = new List<RaycastResult>();
+		EventSystem.current.RaycastAll(pointerData, results);
+		return results.Count > 0;
 	}
 
 	private void HandleDragging()
 	{
 		if (WPFMonoBehaviour.levelManager.gameState != LevelManager.GameState.Building)
+		{
+			return;
+		}
+		if (ConstructionUI.BlockInput)
 		{
 			return;
 		}

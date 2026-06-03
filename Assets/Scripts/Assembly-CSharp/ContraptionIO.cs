@@ -381,10 +381,7 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void BlockGameInput(bool block)
 	{
-		if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
-		{
-			WPFMonoBehaviour.levelManager.ConstructionUI.enabled = !block;
-		}
+		ConstructionUI.BlockInput = block;
 	}
 
 	private static string SanitizeFileName(string name)
