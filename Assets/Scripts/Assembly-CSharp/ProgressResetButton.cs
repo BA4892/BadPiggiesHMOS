@@ -2,11 +2,29 @@
 
 public class ProgressResetButton : MonoBehaviour
 {
+	private float m_guiScale = 1f;
+	private bool m_skinInitialized;
+
 	private void OnGUI()
 	{
 		if (Singleton<BuildCustomizationLoader>.Instance.CheatsEnabled || Singleton<BuildCustomizationLoader>.Instance.LessCheats)
 		{
-			if (GUI.Button(new Rect(10f, ((float)Screen.height - 50f) * 0.5f, 100f, 50f), "选项"))
+			if (!this.m_skinInitialized)
+			{
+				float dpi = Screen.dpi;
+				if (dpi > 1f)
+				{
+					this.m_guiScale = dpi / 160f;
+				}
+				else
+				{
+					this.m_guiScale = (float)Screen.height / 1080f;
+				}
+				this.m_guiScale = Mathf.Clamp(this.m_guiScale, 1f, 3.5f);
+				this.m_skinInitialized = true;
+			}
+			float s = this.m_guiScale;
+			if (GUI.Button(new Rect(10f * s, ((float)Screen.height - 50f * s) * 0.5f, 100f * s, 50f * s), "选项"))
 			{
 				Singleton<GameManager>.Instance.LoadCheatsPanel();
 			}

@@ -16,9 +16,20 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		if (!this.m_skinInitialized)
 		{
-			this.m_skin = GUI.skin;
-			float dpi = Screen.dpi;
-			int fontSize = (dpi > 1f) ? Mathf.FloorToInt(0.1f * dpi + 2f) : 13;
+		 this.m_skin = GUI.skin;
+		 float dpi = Screen.dpi;
+		 // DPI 缩放因子
+		 if (dpi > 1f)
+		 {
+		  this.m_guiScale = dpi / 160f;
+		 }
+		 else
+		 {
+		  this.m_guiScale = (float)Screen.height / 1080f;
+		 }
+		 this.m_guiScale = Mathf.Clamp(this.m_guiScale, 1f, 3.5f);
+
+		 int fontSize = (dpi > 1f) ? Mathf.FloorToInt(0.1f * dpi + 2f) : 13;
 			this.m_skin.button.fontSize = fontSize;
 			this.m_skin.label.fontSize = fontSize;
 			this.m_skin.textField.fontSize = fontSize;
@@ -28,8 +39,8 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		if (!this.m_panelOpen)
 		{
-			float btnSize = Mathf.Min(Screen.width, Screen.height) * 0.08f;
-			float margin = Screen.width * 0.015f;
+			float btnSize = 60f * this.m_guiScale;
+			float margin = 10f * this.m_guiScale;
 			float cx = Screen.width - btnSize - margin;
 			float cy = (Screen.height - btnSize * 2f - margin) / 2f;
 			if (GUI.Button(new Rect(cx, cy, btnSize, btnSize), "载具"))
@@ -53,25 +64,25 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void DrawPanel()
 	{
-		float panelW = Screen.width * 0.85f;
+		float panelW = 340f * this.m_guiScale;
 		float panelH = 0f;
 
 		switch (this.m_panelMode)
 		{
 			case PanelMode.Main:
-				panelH = Screen.height * 0.28f;
+				panelH = 200f * this.m_guiScale;
 				break;
 			case PanelMode.Build:
-				panelH = Screen.height * 0.35f;
+				panelH = 250f * this.m_guiScale;
 				break;
 			case PanelMode.Save:
-				panelH = Screen.height * 0.38f;
+				panelH = 260f * this.m_guiScale;
 				break;
 			case PanelMode.Load:
-				panelH = Screen.height * 0.55f;
+				panelH = 420f * this.m_guiScale;
 				break;
 			case PanelMode.ConfirmDelete:
-				panelH = Screen.height * 0.24f;
+				panelH = 160f * this.m_guiScale;
 				break;
 		}
 
@@ -104,27 +115,26 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void DrawMainButtons(float px, float py, float panelW)
 	{
-		float xMargin = Screen.width * 0.02f;
-		float yGap = Screen.height * 0.015f;
-		float bh = Screen.height * 0.055f;
-		float bw = panelW - xMargin * 2f;
-		float cy = py + Screen.height * 0.05f;
+		float s = this.m_guiScale;
+		float cy = py + 35f * s;
+		float bw = panelW - 20f * s;
+		float bh = 40f * s;
 
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), "保存载具"))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "保存载具"))
 		{
 			this.m_fileName = "contraption_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
 			this.m_panelMode = PanelMode.Save;
 		}
-		cy += bh + yGap;
+		cy += bh + 10f * s;
 
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), "载入载具"))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "载入载具"))
 		{
 			RefreshFileList();
 			this.m_panelMode = PanelMode.Load;
 		}
-		cy += bh + yGap;
+		cy += bh + 10f * s;
 
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), "关闭"))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "关闭"))
 		{
 			this.m_panelOpen = false;
 			this.BlockGameInput(false);
@@ -133,35 +143,34 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void DrawBuildPanel(float px, float py, float panelW)
 	{
-		float xMargin = Screen.width * 0.02f;
-		float yGap = Screen.height * 0.015f;
-		float bh = Screen.height * 0.055f;
-		float bw = panelW - xMargin * 2f;
-		float cy = py + Screen.height * 0.05f;
+		float s = this.m_guiScale;
+		float bw = panelW - 20f * s;
+		float bh = 40f * s;
+		float cy = py + 35f * s;
 
 		string infiniteLabel = ConstructionUI.InfinitePartsEnabled ? "✔ 无限零件" : "  无限零件";
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), infiniteLabel))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), infiniteLabel))
 		{
 			ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 		}
-		cy += bh + yGap;
+		cy += bh + 10f * s;
 
 		string freeGridLabel = ConstructionUI.FreeGridEnabled ? "✔ 自由建造" : "  自由建造";
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), freeGridLabel))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), freeGridLabel))
 		{
 			ConstructionUI.SetFreeBuild(!ConstructionUI.FreeGridEnabled);
 		}
-		cy += bh + yGap;
+		cy += bh + 10f * s;
 
 		string overlapLabel = ConstructionUI.OverlapEnabled ? "✔ 重叠建造" : "  重叠建造";
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), overlapLabel))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), overlapLabel))
 		{
 			ConstructionUI.OverlapEnabled = !ConstructionUI.OverlapEnabled;
 			PlayerPrefs.SetInt("ConstructionUI_Overlap", ConstructionUI.OverlapEnabled ? 1 : 0);
 		}
-		cy += bh + yGap;
+		cy += bh + 10f * s;
 
-		if (GUI.Button(new Rect(px + xMargin, cy, bw, bh), "关闭"))
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "关闭"))
 		{
 			this.m_panelOpen = false;
 			this.BlockGameInput(false);
@@ -170,23 +179,22 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void DrawSavePanel(float px, float py, float panelW)
 	{
-		float xMargin = Screen.width * 0.02f;
-		float yGap = Screen.height * 0.015f;
-		float bh = Screen.height * 0.055f;
-		float bw = panelW - xMargin * 2f;
+		float s = this.m_guiScale;
+		float bw = panelW - 20f * s;
+		float bh = 40f * s;
 
-		if (GUI.Button(new Rect(px + xMargin, py + Screen.height * 0.04f, Screen.width * 0.1f, Screen.height * 0.045f), "返回"))
+		if (GUI.Button(new Rect(px + 10f * s, py + 30f * s, 60f * s, 30f * s), "返回"))
 		{
 			this.m_panelMode = PanelMode.Main;
 			return;
 		}
 
-		GUI.Label(new Rect(px + xMargin, py + Screen.height * 0.12f, bw, Screen.height * 0.035f), "文件名:");
+		GUI.Label(new Rect(px + 10f * s, py + 75f * s, bw, 25f * s), "文件名:");
 
 		GUI.SetNextControlName("SaveFileName");
-		this.m_fileName = GUI.TextField(new Rect(px + xMargin, py + Screen.height * 0.16f, bw, Screen.height * 0.045f), this.m_fileName);
+		this.m_fileName = GUI.TextField(new Rect(px + 10f * s, py + 100f * s, bw, 30f * s), this.m_fileName);
 
-		if (GUI.Button(new Rect(px + xMargin, py + Screen.height * 0.23f, bw, bh), "💾  保存"))
+		if (GUI.Button(new Rect(px + 10f * s, py + 145f * s, bw, bh), "💾  保存"))
 		{
 			string safeName = SanitizeFileName(this.m_fileName);
 			if (string.IsNullOrEmpty(safeName))
@@ -197,7 +205,7 @@ public class ContraptionIO : WPFMonoBehaviour
 			this.m_panelMode = PanelMode.Main;
 		}
 
-		if (GUI.Button(new Rect(px + xMargin, py + Screen.height * 0.30f, bw, bh), "取消"))
+		if (GUI.Button(new Rect(px + 10f * s, py + 195f * s, bw, bh), "取消"))
 		{
 			this.m_panelMode = PanelMode.Main;
 		}
@@ -205,51 +213,50 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void DrawLoadPanel(float px, float py, float panelW, float panelH)
 	{
-		float xMargin = Screen.width * 0.02f;
-		float bw = panelW - xMargin * 2f;
+		float s = this.m_guiScale;
+		float bw = panelW - 20f * s;
 
-		if (GUI.Button(new Rect(px + xMargin, py + Screen.height * 0.04f, Screen.width * 0.1f, Screen.height * 0.045f), "返回"))
+		if (GUI.Button(new Rect(px + 10f * s, py + 30f * s, 60f * s, 30f * s), "返回"))
 		{
 			this.m_panelMode = PanelMode.Main;
 			return;
 		}
 
-		GUI.Label(new Rect(px + Screen.width * 0.1f, py + Screen.height * 0.043f, bw - Screen.width * 0.12f, Screen.height * 0.045f), "点击文件名载入，点击×删除");
+		GUI.Label(new Rect(px + 75f * s, py + 33f * s, bw - 85f * s, 30f * s), "点击文件名载入，点击×删除");
 
-		float listY = py + Screen.height * 0.095f;
-		float listH = panelH - Screen.height * 0.11f;
+		float listY = py + 65f * s;
+		float listH = panelH - 75f * s;
 
 		if (this.m_fileList.Count == 0)
 		{
-			GUI.Label(new Rect(px + xMargin, listY, bw, Screen.height * 0.06f), "暂无已保存的载具");
+			GUI.Label(new Rect(px + 10f * s, listY, bw, 40f * s), "暂无已保存的载具");
 			return;
 		}
 
-		float itemH = Screen.height * 0.07f;
 		this.m_scrollPos = GUI.BeginScrollView(
-			new Rect(px + xMargin, listY, bw, listH),
+			new Rect(px + 10f * s, listY, bw, listH),
 			this.m_scrollPos,
-			new Rect(0f, 0f, bw - Screen.width * 0.02f, this.m_fileList.Count * itemH));
+			new Rect(0f, 0f, bw - 20f * s, this.m_fileList.Count * 50f * s));
 
 		float iy = 0f;
 		foreach (string filePath in this.m_fileList)
 		{
 			string fileName = Path.GetFileNameWithoutExtension(filePath);
 
-			if (GUI.Button(new Rect(0f, iy, bw - Screen.width * 0.08f, Screen.height * 0.065f), fileName))
+			if (GUI.Button(new Rect(0f, iy, bw - 55f * s, 45f * s), fileName))
 			{
 				LoadContraption(filePath);
 				this.m_panelOpen = false;
 				this.BlockGameInput(false);
 			}
 
-			if (GUI.Button(new Rect(bw - Screen.width * 0.075f, iy + Screen.height * 0.007f, Screen.width * 0.06f, Screen.height * 0.05f), "×"))
+			if (GUI.Button(new Rect(bw - 50f * s, iy + 5f * s, 40f * s, 35f * s), "×"))
 			{
 				this.m_deleteTarget = filePath;
 				this.m_panelMode = PanelMode.ConfirmDelete;
 			}
 
-			iy += itemH;
+			iy += 50f * s;
 		}
 
 		GUI.EndScrollView();
@@ -257,15 +264,14 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private void DrawConfirmDelete(float px, float py, float panelW)
 	{
-		float xMargin = Screen.width * 0.02f;
-		float yGap = Screen.height * 0.015f;
-		float bh = Screen.height * 0.055f;
-		float bw = panelW - xMargin * 2f;
+		float s = this.m_guiScale;
+		float bw = panelW - 20f * s;
+		float bh = 40f * s;
 
 		string fileName = Path.GetFileNameWithoutExtension(this.m_deleteTarget);
-		GUI.Label(new Rect(px + xMargin, py + Screen.height * 0.06f, bw, Screen.height * 0.045f), "确认删除 \"" + fileName + "\"？");
+		GUI.Label(new Rect(px + 10f * s, py + 40f * s, bw, 30f * s), "确认删除 \"" + fileName + "\"？");
 
-		if (GUI.Button(new Rect(px + xMargin, py + Screen.height * 0.12f, bw, bh), "确认删除"))
+		if (GUI.Button(new Rect(px + 10f * s, py + 80f * s, bw, bh), "确认删除"))
 		{
 			try
 			{
@@ -281,7 +287,7 @@ public class ContraptionIO : WPFMonoBehaviour
 			this.m_panelMode = PanelMode.Load;
 		}
 
-		if (GUI.Button(new Rect(px + xMargin, py + Screen.height * 0.19f, bw, bh), "取消"))
+		if (GUI.Button(new Rect(px + 10f * s, py + 130f * s, bw, bh), "取消"))
 		{
 			this.m_deleteTarget = null;
 			this.m_panelMode = PanelMode.Load;
@@ -417,6 +423,7 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private GUISkin m_skin;
 	private bool m_skinInitialized;
+	private float m_guiScale = 1f;
 	private bool m_panelOpen;
 	private PanelMode m_panelMode;
 	private string m_fileName = "";
