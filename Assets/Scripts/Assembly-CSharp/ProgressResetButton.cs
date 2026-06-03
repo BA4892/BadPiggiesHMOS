@@ -6,7 +6,7 @@ public class ProgressResetButton : MonoBehaviour
 	{
 		if (Singleton<BuildCustomizationLoader>.Instance.CheatsEnabled || Singleton<BuildCustomizationLoader>.Instance.LessCheats)
 		{
-			GUILayout.BeginArea(new Rect(0f, 0f, (float)Screen.width * 0.3f, (float)Screen.height));
+			GUILayout.BeginArea(new Rect(10f, 0f, (float)Screen.width * 0.3f, (float)Screen.height));
 			GUILayout.FlexibleSpace();
 			if (GUILayout.Button("选项"))
 			{
