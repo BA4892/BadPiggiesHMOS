@@ -458,8 +458,44 @@ public class ConstructionUI : WPFMonoBehaviour
 
 	private void SetButtonPositions()
 	{
-		this.SetHudPositionFromRelativeLevelPosition(this.clearButton, new Vector3((float)WPFMonoBehaviour.levelManager.GridXMin - 1f, 0.5f * (float)(WPFMonoBehaviour.levelManager.GridHeight - 1), 0f), new Vector3(-1.2f, 0f, 0f));
-		this.SetHudPositionFromRelativeLevelPosition(this.playButton, new Vector3((float)WPFMonoBehaviour.levelManager.GridXMax + 1f, 0.5f * (float)(WPFMonoBehaviour.levelManager.GridHeight - 1), 0f), new Vector3(1.2f, 0f, 0f));
+		if (this.playButton == null || this.clearButton == null)
+		{
+			return;
+		}
+		// 找到暂停按钮和蓝图按钮（它们位于左上角）
+		Transform buildMenuTransform = this.playButton.transform.parent;
+		Transform pauseBtn = buildMenuTransform.Find("PauseButton");
+		Transform blueprintBtn = buildMenuTransform.Find("autoBuildButton");
+		Transform superBlueprintBtn = buildMenuTransform.Find("SuperBuildSelection");
+		// 摆放顺序：PauseButton | Blueprint(可选) | ClearButton | PlayButton
+		Vector3 basePos;
+		float spacing = 0f;
+		if (pauseBtn != null)
+		{
+			basePos = pauseBtn.position;
+			spacing = 10f;
+		}
+		else
+		{
+			// 无暂停按钮时使用屏幕左上角
+			Vector3 topLeft = WPFMonoBehaviour.hudCamera.ScreenToWorldPoint(new Vector3(10f, Screen.height - 10f, 0f));
+			basePos = new Vector3(topLeft.x, topLeft.y, this.playButton.transform.position.z);
+			spacing = 0f;
+		}
+		// 跳过蓝图按钮占据的位置
+		float gap = 12f;
+		if (blueprintBtn != null && blueprintBtn.gameObject.activeInHierarchy)
+		{
+			gap += blueprintBtn.GetComponent<Renderer>().bounds.size.x + 5f;
+		}
+		else if (superBlueprintBtn != null && superBlueprintBtn.gameObject.activeInHierarchy)
+		{
+			gap += superBlueprintBtn.GetComponent<Renderer>().bounds.size.x + 5f;
+		}
+		Vector3 clearPos = new Vector3(basePos.x + spacing + gap, basePos.y, this.clearButton.transform.position.z);
+		Vector3 playPos = new Vector3(clearPos.x + this.clearButton.GetComponent<Renderer>().bounds.size.x + 5f, basePos.y, this.playButton.transform.position.z);
+		this.clearButton.transform.position = clearPos;
+		this.playButton.transform.position = playPos;
 	}
 
 	public void CheckUnlockedParts()
