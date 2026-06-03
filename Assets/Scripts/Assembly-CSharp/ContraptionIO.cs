@@ -28,7 +28,6 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		if (!this.m_panelOpen)
 		{
-			// Right-center button
 			float btnSize = 60f;
 			float margin = 10f;
 			if (GUI.Button(new Rect(Screen.width - btnSize - margin, (Screen.height - btnSize) / 2f, btnSize, btnSize), "载具"))
@@ -55,19 +54,20 @@ public class ContraptionIO : WPFMonoBehaviour
 				panelH = 200f;
 				break;
 			case PanelMode.Save:
-				panelH = 270f;
+				panelH = 260f;
 				break;
 			case PanelMode.Load:
 				panelH = 420f;
+				break;
+			case PanelMode.ConfirmDelete:
+				panelH = 160f;
 				break;
 		}
 
 		float px = (Screen.width - panelW) / 2f;
 		float py = (Screen.height - panelH) / 2f;
-		// Semi-transparent background overlay
-		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
 
-		// Step 2: Draw panel on top (gets events first)
+		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
 		GUI.Box(new Rect(px, py, panelW, panelH), "载具管理");
 
 		switch (this.m_panelMode)
@@ -81,6 +81,9 @@ public class ContraptionIO : WPFMonoBehaviour
 			case PanelMode.Load:
 				DrawLoadPanel(px, py, panelW, panelH);
 				break;
+			case PanelMode.ConfirmDelete:
+				DrawConfirmDelete(px, py, panelW);
+				break;
 		}
 	}
 
@@ -88,7 +91,7 @@ public class ContraptionIO : WPFMonoBehaviour
 	{
 		float cy = py + 35f;
 		float bw = panelW - 20f;
-		float bh = 45f;
+		float bh = 40f;
 
 		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "💾  保存载具"))
 		{
@@ -99,13 +102,12 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "📂  载入载具"))
 		{
-			this.m_deleteConfirmIndex = -1;
 			RefreshFileList();
 			this.m_panelMode = PanelMode.Load;
 		}
 		cy += bh + 10f;
 
-		if (GUI.Button(new Rect(px + 10f, cy, bw, 30f), "关闭"))
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "关闭"))
 		{
 			this.m_panelOpen = false;
 			this.BlockGameInput(false);
@@ -115,23 +117,20 @@ public class ContraptionIO : WPFMonoBehaviour
 	private void DrawSavePanel(float px, float py, float panelW)
 	{
 		float bw = panelW - 20f;
+		float bh = 40f;
 
-		// Back button
 		if (GUI.Button(new Rect(px + 10f, py + 30f, 60f, 30f), "← 返回"))
 		{
 			this.m_panelMode = PanelMode.Main;
 			return;
 		}
 
-		GUI.Label(new Rect(px + 10f, py + 70f, bw, 25f), "文件名:");
+		GUI.Label(new Rect(px + 10f, py + 75f, bw, 25f), "文件名:");
 
-		// Filename text field
 		GUI.SetNextControlName("SaveFileName");
-		this.m_fileName = GUI.TextField(new Rect(px + 10f, py + 95f, bw, 30f), this.m_fileName);
-		GUI.Label(new Rect(px + 10f, py + 128f, bw, 20f), ".xml");
+		this.m_fileName = GUI.TextField(new Rect(px + 10f, py + 100f, bw, 30f), this.m_fileName);
 
-		// Confirm save button
-		if (GUI.Button(new Rect(px + 10f, py + 155f, bw, 45f), "💾  保存"))
+		if (GUI.Button(new Rect(px + 10f, py + 145f, bw, bh), "💾  保存"))
 		{
 			string safeName = SanitizeFileName(this.m_fileName);
 			if (string.IsNullOrEmpty(safeName))
@@ -142,8 +141,7 @@ public class ContraptionIO : WPFMonoBehaviour
 			this.m_panelMode = PanelMode.Main;
 		}
 
-		// Cancel
-		if (GUI.Button(new Rect(px + 10f, py + 210f, bw, 30f), "取消"))
+		if (GUI.Button(new Rect(px + 10f, py + 195f, bw, bh), "取消"))
 		{
 			this.m_panelMode = PanelMode.Main;
 		}
@@ -153,7 +151,6 @@ public class ContraptionIO : WPFMonoBehaviour
 	{
 		float bw = panelW - 20f;
 
-		// Back button
 		if (GUI.Button(new Rect(px + 10f, py + 30f, 60f, 30f), "← 返回"))
 		{
 			this.m_panelMode = PanelMode.Main;
@@ -181,7 +178,6 @@ public class ContraptionIO : WPFMonoBehaviour
 		{
 			string fileName = Path.GetFileNameWithoutExtension(filePath);
 
-			// Load button (most of the row)
 			if (GUI.Button(new Rect(0f, iy, bw - 55f, 45f), fileName))
 			{
 				LoadContraption(filePath);
@@ -189,40 +185,47 @@ public class ContraptionIO : WPFMonoBehaviour
 				this.BlockGameInput(false);
 			}
 
-			// Delete button (×)
 			if (GUI.Button(new Rect(bw - 50f, iy + 5f, 40f, 35f), "×"))
 			{
-				if (this.m_deleteConfirmIndex >= 0 && this.m_fileList.IndexOf(filePath) == this.m_deleteConfirmIndex)
-				{
-					// Second click: confirm delete
-					try
-					{
-						File.Delete(filePath);
-						Debug.Log("已删除: " + fileName);
-					}
-					catch (Exception ex)
-					{
-						Debug.LogWarning("删除失败: " + ex.Message);
-					}
-					this.m_deleteConfirmIndex = -1;
-					RefreshFileList();
-				}
-				else
-				{
-					this.m_deleteConfirmIndex = this.m_fileList.IndexOf(filePath);
-				}
-			}
-
-			// Show confirmation hint next to the delete button
-			if (this.m_deleteConfirmIndex >= 0 && this.m_deleteConfirmIndex < this.m_fileList.Count && this.m_fileList[this.m_deleteConfirmIndex] == filePath)
-			{
-				GUI.Label(new Rect(bw - 145f, iy + 10f, 100f, 20f), "再点一次删除");
+				this.m_deleteTarget = filePath;
+				this.m_panelMode = PanelMode.ConfirmDelete;
 			}
 
 			iy += 50f;
 		}
 
 		GUI.EndScrollView();
+	}
+
+	private void DrawConfirmDelete(float px, float py, float panelW)
+	{
+		float bw = panelW - 20f;
+		float bh = 40f;
+
+		string fileName = Path.GetFileNameWithoutExtension(this.m_deleteTarget);
+		GUI.Label(new Rect(px + 10f, py + 40f, bw, 30f), "确认删除 \"" + fileName + "\"？");
+
+		if (GUI.Button(new Rect(px + 10f, py + 80f, bw, bh), "确认删除"))
+		{
+			try
+			{
+				File.Delete(this.m_deleteTarget);
+				Debug.Log("已删除: " + fileName);
+			}
+			catch (Exception ex)
+			{
+				Debug.LogWarning("删除失败: " + ex.Message);
+			}
+			this.m_deleteTarget = null;
+			RefreshFileList();
+			this.m_panelMode = PanelMode.Load;
+		}
+
+		if (GUI.Button(new Rect(px + 10f, py + 130f, bw, bh), "取消"))
+		{
+			this.m_deleteTarget = null;
+			this.m_panelMode = PanelMode.Load;
+		}
 	}
 
 	private void RefreshFileList()
@@ -334,7 +337,8 @@ public class ContraptionIO : WPFMonoBehaviour
 	{
 		Main,
 		Save,
-		Load
+		Load,
+		ConfirmDelete
 	}
 
 	private GUISkin m_skin;
@@ -342,7 +346,7 @@ public class ContraptionIO : WPFMonoBehaviour
 	private bool m_panelOpen;
 	private PanelMode m_panelMode;
 	private string m_fileName = "";
-	private int m_deleteConfirmIndex = -1;
+	private string m_deleteTarget;
 	private Vector2 m_scrollPos;
 	private List<string> m_fileList = new List<string>();
 }
