@@ -1485,11 +1485,6 @@ public class Contraption : WPFMonoBehaviour
     {
         int key = x + (y << 16);
         BasePart result;
-        if (ConstructionUI.OverlapEnabled && this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
-        {
-            result = stack.Peek();
-            return result;
-        }
         this.m_partMap.TryGetValue(key, out result);
         return result;
     }
@@ -1604,31 +1599,37 @@ public class Contraption : WPFMonoBehaviour
     public BasePart SetPartAt(int x, int y, BasePart newPart, bool refreshNeighbours)
     {
         BasePart basePart = null;
-        if (!ConstructionUI.OverlapEnabled)
+        int key = x + (y << 16);
+
+        if (ConstructionUI.OverlapEnabled && this.m_partMap.TryGetValue(key, out BasePart existingPart))
         {
-            basePart = this.RemovePartsAt(x, y);
-        }
-        newPart.transform.parent = base.transform;
-        newPart.contraption = this;
-        if (!ConstructionUI.OverlapEnabled || !this.m_partMap.ContainsKey(x + (y << 16)))
-        {
-            this.SetPartPos(x, y, newPart);
-        }
-        else
-        {
-            int key = x + (y << 16);
+            // Move existing part to overlap stack, place new part on top
             if (!this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack))
             {
                 stack = new Stack<BasePart>();
                 this.m_overlapParts[key] = stack;
             }
-            stack.Push(newPart);
-            newPart.m_coordX = x;
-            newPart.m_coordY = y;
-            float num = -(float)(x + 2 * y) / 100000f;
+            // Push existing part to overlap stack
+            stack.Push(existingPart);
+            this.m_partMap.Remove(key);
+            // Remove old part from m_partMap+m_parts (but keep game object)
+            this.SetPartPos(x, y, null);
+            this.m_parts.Remove(existingPart);
+            // Offset Z position so buried parts render behind top part
             float overlapDepth = (float)stack.Count * 0.002f;
-            newPart.transform.localPosition = new Vector3((float)x, (float)y, -0.1f + newPart.m_ZOffset + num - overlapDepth);
+            Vector3 pos = existingPart.transform.localPosition;
+            existingPart.transform.localPosition = new Vector3(pos.x, pos.y, pos.z - overlapDepth);
+            this.m_parts.Add(existingPart);
+            basePart = null;
         }
+        else
+        {
+            basePart = this.RemovePartsAt(x, y);
+        }
+
+        newPart.transform.parent = base.transform;
+        newPart.contraption = this;
+        this.SetPartPos(x, y, newPart);
         this.m_parts.Add(newPart);
         if (newPart.m_partType == BasePart.PartType.Pig && this.m_hasSuperMagnet)
         {
@@ -1715,22 +1716,7 @@ public class Contraption : WPFMonoBehaviour
     public BasePart RemovePartAt(int x, int y)
     {
         int key = x + (y << 16);
-        BasePart basePart = null;
-        if (ConstructionUI.OverlapEnabled && this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
-        {
-            basePart = stack.Pop();
-            if (stack.Count == 0)
-            {
-                this.m_overlapParts.Remove(key);
-            }
-            if (basePart)
-            {
-                this.m_parts.Remove(basePart);
-            }
-            this.RefreshNeighbours(x, y);
-            return basePart;
-        }
-        basePart = this.FindPartAt(x, y);
+        BasePart basePart = this.FindPartAt(x, y);
         if (basePart)
         {
             BasePart enclosedPart = basePart.enclosedPart;
@@ -1751,10 +1737,10 @@ public class Contraption : WPFMonoBehaviour
             this.m_parts.Remove(basePart);
         }
         this.RefreshNeighbours(x, y);
-        if (ConstructionUI.OverlapEnabled && basePart && this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack2) && stack2.Count > 0)
+        if (this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
         {
-            BasePart promoted = stack2.Pop();
-            if (stack2.Count == 0)
+            BasePart promoted = stack.Pop();
+            if (stack.Count == 0)
             {
                 this.m_overlapParts.Remove(key);
             }
