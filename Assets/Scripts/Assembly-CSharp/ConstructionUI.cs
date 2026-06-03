@@ -9,6 +9,8 @@ public class ConstructionUI : WPFMonoBehaviour
  public static bool FreeGridEnabled { get; set; } = false;
 
  private HashSet<BasePart.PartType> m_addedPartTypes = new HashSet<BasePart.PartType>();
+ private Transform m_cellGridParent;
+ private HashSet<int> m_extraCellKeys = new HashSet<int>();
 
  public static void SetInfiniteParts(bool enabled)
  {
@@ -30,6 +32,62 @@ public class ConstructionUI : WPFMonoBehaviour
     EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
    }
   }
+ }
+
+ public static void SetFreeBuild(bool enabled)
+ {
+  FreeGridEnabled = enabled;
+  if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
+  {
+   ConstructionUI ui = WPFMonoBehaviour.levelManager.ConstructionUI;
+   if (enabled)
+   {
+    ui.ExpandGridCells();
+   }
+   else
+   {
+    ui.ShrinkGridCells();
+   }
+  }
+ }
+
+ private void ExpandGridCells()
+ {
+  if (this.m_cellPrefab == null || this.m_cellGridParent == null)
+   return;
+  int xMin = WPFMonoBehaviour.levelManager.GridXMin - 10;
+  int xMax = WPFMonoBehaviour.levelManager.GridXMax + 10;
+  int yMin = -10;
+  int yMax = WPFMonoBehaviour.levelManager.GridHeight + 10;
+  for (int y = yMin; y <= yMax; y++)
+  {
+   for (int x = xMin; x <= xMax; x++)
+   {
+    int key = y * 1000 + x;
+    if (!this.m_cellMap.ContainsKey(key))
+    {
+     Transform cell = Object.Instantiate<Transform>(this.m_cellPrefab);
+     cell.transform.parent = this.m_cellGridParent;
+     cell.localPosition = new Vector3((float)x, (float)y, 1f);
+     this.m_cellMap[key] = cell;
+     this.m_extraCellKeys.Add(key);
+    }
+   }
+  }
+ }
+
+ private void ShrinkGridCells()
+ {
+  foreach (int key in this.m_extraCellKeys)
+  {
+   Transform cell;
+   if (this.m_cellMap.TryGetValue(key, out cell))
+   {
+    Object.Destroy(cell.gameObject);
+    this.m_cellMap.Remove(key);
+   }
+  }
+  this.m_extraCellKeys.Clear();
  }
 
  private void AddMissingParts()
@@ -304,8 +362,10 @@ public class ConstructionUI : WPFMonoBehaviour
 		if (this.m_cellPrefab)
 		{
 			GameObject gameObject2 = new GameObject();
+			gameObject2.name = "Grid";
 			gameObject2.transform.parent = base.transform;
 			gameObject2.transform.localPosition = Vector3.zero;
+			this.m_cellGridParent = gameObject2.transform;
 			for (int i = 0; i < WPFMonoBehaviour.levelManager.GridHeight; i++)
 			{
 				for (int j = WPFMonoBehaviour.levelManager.GridXMin; j <= WPFMonoBehaviour.levelManager.GridXMax; j++)
