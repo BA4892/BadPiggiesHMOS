@@ -77,6 +77,16 @@ public class IngameCamera : WPFMonoBehaviour
 		}
 		this.m_cameraBuildZoom = this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].zoom;
 		base.gameObject.SetActive(true);
+		// 加载上次保存的自由建造相机位置
+		if (PlayerPrefs.HasKey("FreeCameraPosX"))
+		{
+			m_savedFreeBuildPosition = new Vector3(
+				PlayerPrefs.GetFloat("FreeCameraPosX"),
+				PlayerPrefs.GetFloat("FreeCameraPosY"),
+				PlayerPrefs.GetFloat("FreeCameraPosZ", -15f)
+			);
+			m_hasSavedFreeBuildPosition = true;
+		}
 	}
 
 	private void OnEnable()
@@ -257,6 +267,12 @@ public class IngameCamera : WPFMonoBehaviour
 			   {
 			    this.panPosition = Vector3.zero;
 			   }
+			   // 自由建造模式从运行/继续回到建造时，平滑过渡到上次保存的自由相机位置
+			   if (ConstructionUI.FreeGridEnabled && this.m_state != IngameCamera.CameraState.Preview && m_hasSavedFreeBuildPosition)
+			   {
+			    this.m_freeBuildTargetPosition = m_savedFreeBuildPosition;
+			    this.m_transitioningToFreeBuildPosition = true;
+			   }
 			   this.m_state = IngameCamera.CameraState.Building;
 			  }
 			  this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
@@ -361,14 +377,29 @@ public class IngameCamera : WPFMonoBehaviour
 	{
 		if (ConstructionUI.FreeGridEnabled)
 		{
-			// 自由建造模式：仅允许缩放，同时网格视觉图案中心跟随自由相机视角的中心
+			// 自由建造模式：平滑过渡到上次保存的位置，或保存当前位置
+			if (this.m_transitioningToFreeBuildPosition)
+			{
+				currentPos = Vector3.Lerp(currentPos, this.m_freeBuildTargetPosition, Time.deltaTime * 2f);
+				if (Vector3.Distance(currentPos, this.m_freeBuildTargetPosition) < 0.1f)
+				{
+					currentPos = this.m_freeBuildTargetPosition;
+					this.m_transitioningToFreeBuildPosition = false;
+				}
+			}
+			// 不处于过渡状态时，持续保存当前位置（静态字段，重启时持久化到 PlayerPrefs）
+			if (!this.m_transitioningToFreeBuildPosition)
+			{
+				m_savedFreeBuildPosition = currentPos;
+				m_hasSavedFreeBuildPosition = true;
+			}
+			// 仅允许缩放
 			float zoomDelta2 = this.GetZoomDelta();
 			currentFOV += zoomDelta2;
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
 			// 仅移动网格视觉图案（Grid 子对象），不改变 ConstructionUI / ContraptionProto 位置
-			// 这样已放置的零件不会移动，但网格绘制中心跟随相机视角
 			if (WPFMonoBehaviour.levelManager?.ConstructionUI != null)
 			{
 				Transform gridParent = WPFMonoBehaviour.levelManager.ConstructionUI.transform.Find("Grid");
@@ -939,6 +970,33 @@ public class IngameCamera : WPFMonoBehaviour
 	private bool m_returningToDefaultPosition;
 
 	private GameObject[] m_birdsCache;
+
+	// 自由建造模式：相机位置保存与平滑过渡
+	private static Vector3 m_savedFreeBuildPosition;
+	private static bool m_hasSavedFreeBuildPosition;
+	private Vector3 m_freeBuildTargetPosition;
+	private bool m_transitioningToFreeBuildPosition;
+
+	private void OnDestroy()
+	{
+		this.SaveFreeBuildPosition();
+	}
+
+	private void OnApplicationQuit()
+	{
+		this.SaveFreeBuildPosition();
+	}
+
+	private void SaveFreeBuildPosition()
+	{
+		if (m_hasSavedFreeBuildPosition)
+		{
+			PlayerPrefs.SetFloat("FreeCameraPosX", m_savedFreeBuildPosition.x);
+			PlayerPrefs.SetFloat("FreeCameraPosY", m_savedFreeBuildPosition.y);
+			PlayerPrefs.SetFloat("FreeCameraPosZ", m_savedFreeBuildPosition.z);
+			PlayerPrefs.Save();
+		}
+	}
 
 	public enum CameraState
 	{
