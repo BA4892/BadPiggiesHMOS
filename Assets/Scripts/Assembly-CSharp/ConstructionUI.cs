@@ -462,15 +462,23 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// 放在网格左侧和网格右侧
-		this.SetHudPositionFromRelativeLevelPosition(this.clearButton, new Vector3((float)WPFMonoBehaviour.levelManager.GridXMin - 1f, 0.5f * (float)(WPFMonoBehaviour.levelManager.GridHeight - 1), 0f), new Vector3(-1.2f, 0f, 0f));
-		this.SetHudPositionFromRelativeLevelPosition(this.playButton, new Vector3((float)WPFMonoBehaviour.levelManager.GridXMax + 1f, 0.5f * (float)(WPFMonoBehaviour.levelManager.GridHeight - 1), 0f), new Vector3(1.2f, 0f, 0f));
+		// 与暂停按钮在同一容器（InGameBuildMenu），用 localPosition 定位
+		Transform buildMenu = this.playButton.transform.parent;
+		Transform pauseBtn = buildMenu.Find("PauseButton");
+		if (pauseBtn == null)
+		{
+			return;
+		}
+		// ClearButton 放在暂停按钮右侧
+		this.clearButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + 75f, pauseBtn.localPosition.y, this.clearButton.transform.localPosition.z);
+		this.playButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + 165f, pauseBtn.localPosition.y, this.playButton.transform.localPosition.z);
 		// 调试输出
 		Debug.Log(string.Concat(new object[]
 		{
 			"SetButtonPositions: 屏幕=", Screen.width, "x", Screen.height,
-			" clearPos=(", this.clearButton.transform.position.x, ",", this.clearButton.transform.position.y, ")",
-			" playPos=(", this.playButton.transform.position.x, ",", this.playButton.transform.position.y, ")"
+			" pauseLocal=", pauseBtn.localPosition,
+			" clearLocal=", this.clearButton.transform.localPosition,
+			" playLocal=", this.playButton.transform.localPosition
 		}));
 		// 拖拽逻辑：鼠标拖动按钮时跟随并输出位置
 		this.DragButton(this.clearButton, "ClearButton");
