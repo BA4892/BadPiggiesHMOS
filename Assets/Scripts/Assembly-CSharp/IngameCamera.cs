@@ -391,7 +391,7 @@ public class IngameCamera : WPFMonoBehaviour
 			// 自由建造模式：平滑过渡到上次保存的位置，或保存当前位置
 			if (this.m_transitioningToFreeBuildPosition)
 			{
-				currentPos = Vector3.Lerp(currentPos, this.m_freeBuildTargetPosition, Time.deltaTime * 2f);
+				currentPos = Vector3.Lerp(currentPos, this.m_freeBuildTargetPosition, Time.deltaTime * 8f);
 				if (Vector3.Distance(currentPos, this.m_freeBuildTargetPosition) < 0.1f)
 				{
 					currentPos = this.m_freeBuildTargetPosition;
