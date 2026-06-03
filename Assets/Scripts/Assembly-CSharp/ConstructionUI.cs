@@ -263,6 +263,10 @@ public class ConstructionUI : WPFMonoBehaviour
 			this.partSelector = gameObject3.transform.Find("InGameBuildMenu").Find("PartSelector").GetComponent<PartSelector>();
 			this.partSelector.SetParts(this.m_partDescs);
 		}
+		if (base.GetComponent<ContraptionIO>() == null)
+		{
+			base.gameObject.AddComponent<ContraptionIO>();
+		}
 	}
 
 	public void SetCurrentContraption()
