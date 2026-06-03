@@ -68,7 +68,10 @@ public class PartSelector : WPFMonoBehaviour, WidgetListener
 		this.m_partDescs = new List<ConstructionUI.PartDesc>(partDescs);
 		foreach (ConstructionUI.PartDesc partDesc in this.m_partDescs)
 		{
-			partDesc.sortKey = this.m_partOrder[partDesc.part.m_partType];
+		 if (this.m_partOrder.ContainsKey(partDesc.part.m_partType))
+		 {
+		  partDesc.sortKey = this.m_partOrder[partDesc.part.m_partType];
+		 }
 		}
 		this.m_partDescs.Sort(new PartSelector.PartDescOrder(WPFMonoBehaviour.gameData));
 		this.CreatePartList(false);

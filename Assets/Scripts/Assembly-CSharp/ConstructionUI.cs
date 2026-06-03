@@ -46,7 +46,7 @@ public class ConstructionUI : WPFMonoBehaviour
      break;
     }
    }
-   if (!alreadyExists)
+   if (!alreadyExists && basePart.m_constructionIconSprite != null && basePart.m_constructionIconSprite.gameObject != null)
    {
     ConstructionUI.PartDesc partDesc = new ConstructionUI.PartDesc();
     partDesc.part = basePart;
