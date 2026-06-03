@@ -847,14 +847,16 @@ public class GameManager : Singleton<GameManager>
 		base.SetAsPersistant();
 		if (Bundle.initialized)
 		{
-			this.gameData.commonAudioCollection.Initialize();
+		 this.gameData.commonAudioCollection.Initialize();
+		 this.UnlockAllCustomParts();
 		}
 		else
 		{
-			Bundle.AssetBundlesLoaded = (Action)Delegate.Combine(Bundle.AssetBundlesLoaded, new Action(delegate()
-			{
-				this.gameData.commonAudioCollection.Initialize();
-			}));
+		 Bundle.AssetBundlesLoaded = (Action)Delegate.Combine(Bundle.AssetBundlesLoaded, new Action(delegate()
+		 {
+		  this.gameData.commonAudioCollection.Initialize();
+		  this.UnlockAllCustomParts();
+		 }));
 		}
         EventManager.Connect(new EventManager.OnEvent<UIEvent>(this.OnReceivedUIEvent));
 		SceneManager.sceneLoaded += this.OnSceneLoaded;
@@ -1051,5 +1053,27 @@ public class GameManager : Singleton<GameManager>
 		Normal,
 		Sandbox,
 		Race
+	}
+
+	private void UnlockAllCustomParts()
+	{
+		BasePart.PartTier[] tiers = new BasePart.PartTier[]
+		{
+			BasePart.PartTier.Common,
+			BasePart.PartTier.Rare,
+			BasePart.PartTier.Epic,
+			BasePart.PartTier.Legendary
+		};
+		foreach (BasePart.PartTier tier in tiers)
+		{
+			List<BasePart> parts = CustomizationManager.GetAllTierParts(tier, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable | CustomizationManager.PartFlags.Rewardable);
+			if (parts != null)
+			{
+				foreach (BasePart part in parts)
+				{
+					CustomizationManager.UnlockPart(part, "Default");
+				}
+			}
+		}
 	}
 }
