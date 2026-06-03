@@ -462,18 +462,29 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// 使用 HUD 相机视口坐标固定在左上角
-		Camera hudCam = WPFMonoBehaviour.hudCamera;
-		if (hudCam == null)
+		GameObject ingameGui = GameObject.Find("InGameGUI");
+		Transform pauseBtn = null;
+		if (ingameGui != null)
 		{
-			return;
+			pauseBtn = ingameGui.transform.Find("InGameBuildMenu").Find("PauseButton");
 		}
-		float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
-		Vector3 topLeft = hudCam.ViewportToWorldPoint(new Vector3(0.05f, 0.95f, distance));
-		topLeft.z = this.playButton.transform.position.z;
-		// 摆放顺序：ClearButton | PlayButton
-		Vector3 clearPos = new Vector3(topLeft.x, topLeft.y, this.clearButton.transform.position.z);
-		Vector3 playPos = new Vector3(topLeft.x + 90f, topLeft.y, this.playButton.transform.position.z);
+		// 有暂停按钮则以它为锚点，否则用视口左上角
+		Vector3 anchorPos;
+		if (pauseBtn != null)
+		{
+			anchorPos = pauseBtn.position;
+		}
+		else
+		{
+			Camera hudCam = WPFMonoBehaviour.hudCamera;
+			if (hudCam == null) return;
+			float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
+			anchorPos = hudCam.ViewportToWorldPoint(new Vector3(0.03f, 0.93f, distance));
+		}
+		anchorPos.z = this.playButton.transform.position.z;
+		// 摆放顺序：PauseButton | ClearButton | PlayButton
+		Vector3 clearPos = new Vector3(anchorPos.x + 80f, anchorPos.y, this.clearButton.transform.position.z);
+		Vector3 playPos = new Vector3(clearPos.x + 90f, anchorPos.y, this.playButton.transform.position.z);
 		this.clearButton.transform.position = clearPos;
 		this.playButton.transform.position = playPos;
 	}
