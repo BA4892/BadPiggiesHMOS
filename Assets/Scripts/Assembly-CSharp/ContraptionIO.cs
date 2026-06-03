@@ -80,7 +80,7 @@ public class ContraptionIO : WPFMonoBehaviour
 				DrawSavePanel(px, py, panelW);
 				break;
 			case PanelMode.Load:
-				DrawLoadPanel(px, py, panelW);
+				DrawLoadPanel(px, py, panelW, panelH);
 				break;
 		}
 	}
@@ -149,7 +149,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		}
 	}
 
-	private void DrawLoadPanel(float px, float py, float panelW)
+	private void DrawLoadPanel(float px, float py, float panelW, float panelH)
 	{
 		float bw = panelW - 20f;
 
