@@ -64,14 +64,38 @@ public class ContraptionIO : WPFMonoBehaviour
 		float px = (Screen.width - panelW) / 2f;
 		float py = (Screen.height - panelH) / 2f;
 
-		// Modal overlay: block all input to the game underneath
-		// Semi-transparent background
-		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
-		// Invisible full-screen button to catch all mouse/touch events
-		GUI.Button(new Rect(0f, 0f, Screen.width, Screen.height), "");
-		GUI.FocusControl(null);
+		// Modal overlay
+		// Step 1: Draw invisible buttons around the panel to catch outside clicks only
+		// Use a style with no background to avoid button outline/click effects
+		if (this.m_blockerStyle == null)
+		{
+			this.m_blockerStyle = new GUIStyle(GUI.skin.button);
+			this.m_blockerStyle.normal.background = null;
+			this.m_blockerStyle.active.background = null;
+			this.m_blockerStyle.hover.background = null;
+			this.m_blockerStyle.focused.background = null;
+			this.m_blockerStyle.onNormal.background = null;
+			this.m_blockerStyle.onActive.background = null;
+			this.m_blockerStyle.onHover.background = null;
+			this.m_blockerStyle.onFocused.background = null;
+			this.m_blockerStyle.border = new RectOffset();
+			this.m_blockerStyle.padding = new RectOffset();
+			this.m_blockerStyle.margin = new RectOffset();
+			this.m_blockerStyle.overflow = new RectOffset();
+		}
 
-		// Panel background
+		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
+
+		// Top
+		GUI.Button(new Rect(0f, 0f, Screen.width, py), "", this.m_blockerStyle);
+		// Bottom
+		GUI.Button(new Rect(0f, py + panelH, Screen.width, Screen.height - py - panelH), "", this.m_blockerStyle);
+		// Left
+		GUI.Button(new Rect(0f, py, px, panelH), "", this.m_blockerStyle);
+		// Right
+		GUI.Button(new Rect(px + panelW, py, Screen.width - px - panelW, panelH), "", this.m_blockerStyle);
+
+		// Step 2: Draw panel on top (gets events first)
 		GUI.Box(new Rect(px, py, panelW, panelH), "载具管理");
 
 		switch (this.m_panelMode)
@@ -215,10 +239,10 @@ public class ContraptionIO : WPFMonoBehaviour
 				}
 			}
 
-			// Show confirmation hint
+			// Show confirmation hint next to the delete button
 			if (this.m_deleteConfirmIndex >= 0 && this.m_deleteConfirmIndex < this.m_fileList.Count && this.m_fileList[this.m_deleteConfirmIndex] == filePath)
 			{
-				GUI.Label(new Rect(60f, iy + 10f, 120f, 20f), "再次点击确认删除");
+				GUI.Label(new Rect(bw - 145f, iy + 10f, 100f, 20f), "再点一次删除");
 			}
 
 			iy += 50f;
@@ -332,6 +356,7 @@ public class ContraptionIO : WPFMonoBehaviour
 	}
 
 	private GUISkin m_skin;
+	private GUIStyle m_blockerStyle;
 	private bool m_skinInitialized;
 	private bool m_panelOpen;
 	private PanelMode m_panelMode;
