@@ -30,7 +30,7 @@ public class CheatsUtility : WPFMonoBehaviour
 		{
 			text = "\n" + text;
 		}
-		this.textMesh.text = "Jolly good day, " + text;
+		this.textMesh.text = "你好, " + text;
 	}
 
 	private void DrawButton(string label, Action onClick)
@@ -94,7 +94,7 @@ public class CheatsUtility : WPFMonoBehaviour
 		int gameModeIndex = UserSettings.GetInt("game_mode", 0);
 		if (gameModeIndex >= 0 && gameModeIndex < CheatsUtility.gameModeNames.Count)
 		{
-			this.DrawButton("Toggle game mode:\n" + CheatsUtility.gameModeNames[gameModeIndex], delegate
+			this.DrawButton("切换游戏模式:\n" + CheatsUtility.gameModeNames[gameModeIndex], delegate
 			{
 				gameModeIndex++;
 				if (gameModeIndex >= CheatsUtility.gameModeNames.Count)
@@ -111,7 +111,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			});
 		}
-		this.DrawButton("Reset progress", delegate
+		this.DrawButton("重置进度", delegate
 		{
 			GameProgress.DeleteAll();
 			GameProgress.InitializeGameProgressData();
@@ -123,7 +123,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				Singleton<DailyChallenge>.Instance.ForceNewChallenge();
 			}
 		});
-		this.DrawButton("1-star all levels", delegate
+		this.DrawButton("全部关卡1星", delegate
 		{
 			foreach (Episode episode in WPFMonoBehaviour.gameData.m_episodeLevels)
 			{
@@ -133,7 +133,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("3-stars all but one", delegate
+		this.DrawButton("全部关卡3星（差一关）", delegate
 		{
 			foreach (Episode episode in WPFMonoBehaviour.gameData.m_episodeLevels)
 			{
@@ -147,7 +147,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("3-stars all", delegate
+		this.DrawButton("全部关卡3星", delegate
 		{
 			foreach (Episode episode in WPFMonoBehaviour.gameData.m_episodeLevels)
 			{
@@ -157,7 +157,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("Sandbox all starboxes", delegate
+		this.DrawButton("解锁所有沙盒星盒", delegate
 		{
 			foreach (SandboxLevels.LevelData levelData in WPFMonoBehaviour.gameData.m_sandboxLevels.Levels)
 			{
@@ -174,7 +174,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("Unlimited Sandbox Parts", delegate
+		this.DrawButton("沙盒零件无限", delegate
 		{
 			IEnumerator enumerator = Enum.GetValues(typeof(BasePart.PartType)).GetEnumerator();
 			try
@@ -201,54 +201,54 @@ public class CheatsUtility : WPFMonoBehaviour
 		});
 		if (Application.targetFrameRate == 60)
 		{
-			this.DrawButton("Set low target FPS", delegate
+			this.DrawButton("设为低帧率", delegate
 			{
 				Application.targetFrameRate = 25;
 			});
 		}
 		else
 		{
-			this.DrawButton("Set default target FPS", delegate
+			this.DrawButton("恢复默认帧率", delegate
 			{
 				Application.targetFrameRate = 60;
 			});
 		}
-		this.DrawButton("Unlock all levels", delegate
+		this.DrawButton("解锁所有关卡", delegate
 		{
 			GameProgress.SetBool("UnlockAllLevels", true, GameProgress.Location.Local);
 		});
-		this.DrawButton("Restore IAPs", delegate
+		this.DrawButton("恢复内购", delegate
 		{
 			Singleton<IapManager>.Instance.RestorePurchasedItems();
 		});
-		this.DrawButton("Reset IAPs", delegate
+		this.DrawButton("重置内购", delegate
 		{
 			GameProgress.SetBool("ResetIAPs", true, GameProgress.Location.Local);
 		});
-		this.DrawButton("Add 10 Autobuilds", delegate
+		this.DrawButton("添加10个蓝图", delegate
 		{
 			GameProgress.AddBluePrints(10);
 		});
-		this.DrawButton("Add Wooden crate", delegate
+		this.DrawButton("添加木箱", delegate
 		{
 			GameProgress.AddLootcrate(LootCrateType.Wood, 1);
 		});
-		this.DrawButton("Add Metal crate", delegate
+		this.DrawButton("添加铁箱", delegate
 		{
 			GameProgress.AddLootcrate(LootCrateType.Metal, 1);
 		});
-		this.DrawButton("Add Golden crate", delegate
+		this.DrawButton("添加金箱", delegate
 		{
 			GameProgress.AddLootcrate(LootCrateType.Gold, 1);
 		});
-		this.DrawButton("Add 10 Glue, Magnet, Turbo and NightVision", delegate
+		this.DrawButton("添加10个胶水/磁铁/加速/夜视", delegate
 		{
 			GameProgress.AddSuperGlue(10);
 			GameProgress.AddSuperMagnet(10);
 			GameProgress.AddTurboCharge(10);
 			GameProgress.AddNightVision(10);
 		});
-		this.DrawButton("Unlock all sandboxes", delegate
+		this.DrawButton("解锁所有沙盒", delegate
 		{
 			GameProgress.UnlockButton("EpisodeButtonSandbox");
 			foreach (SandboxLevels.LevelData levelData in WPFMonoBehaviour.gameData.m_sandboxLevels.Levels)
@@ -259,24 +259,24 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("Unlock Field of Dreams", delegate
+		this.DrawButton("解锁梦幻场地", delegate
 		{
 			GameProgress.SetSandboxUnlocked("S-F", true);
 		});
-		this.DrawButton("Unlock Little Pig Adventure", delegate
+		this.DrawButton("解锁小猪冒险", delegate
 		{
 			GameProgress.SetSandboxUnlocked("S-M", true);
 		});
-		this.DrawButton("Unlock iOS Full version", delegate
+		this.DrawButton("解锁iOS完整版", delegate
 		{
 			GameProgress.SetFullVersionUnlocked(true);
 		});
-		this.DrawButton("Mimic 1.8.0 install version. Game needs to be restarted.", delegate
+		this.DrawButton("模拟1.8.0安装版本（需重启游戏）", delegate
 		{
 			GameProgress.SetString("InstallVersion", "1.8.0", GameProgress.Location.Local);
 			GameProgress.DeleteKey("LastKnownVersion", GameProgress.Location.Local);
 		});
-		this.DrawButton("Unlock & 3-star Race Levels except for last", delegate
+		this.DrawButton("解锁竞速关卡并全3星（除最后一关）", delegate
 		{
 			List<RaceLevels.LevelData> levels = WPFMonoBehaviour.gameData.m_raceLevels.Levels;
 			for (int i = 0; i < levels.Count - 1; i++)
@@ -286,7 +286,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				GameProgress.SetRaceLevelUnlocked(levels[i].m_identifier, true);
 			}
 		});
-		this.DrawButton("Add some desserts", delegate
+		this.DrawButton("添加甜品", delegate
 		{
 			int count = WPFMonoBehaviour.gameData.m_desserts.Count;
 			int num = UnityEngine.Random.Range(1, count);
@@ -296,41 +296,41 @@ public class CheatsUtility : WPFMonoBehaviour
 				GameProgress.AddDesserts(name, UnityEngine.Random.Range(1, 6));
 			}
 		});
-		this.DrawButton("Enable basic mechanic", delegate
+		this.DrawButton("启用基础机械师", delegate
 		{
 			GameProgress.SetBool("PermanentBlueprint", true, GameProgress.Location.Local);
 		});
-		this.DrawButton("Test Force Update. You must relaunch the app manually", delegate
+		this.DrawButton("测试强制更新（需手动重启应用）", delegate
 		{
 			GameProgress.SetInt(CheatsUtility.versionStatusCheat, 3, GameProgress.Location.Local);
 		});
-		this.DrawButton("Test Optional Update. You must relaunch the app manually", delegate
+		this.DrawButton("测试可选更新（需手动重启应用）", delegate
 		{
 			GameProgress.SetInt(CheatsUtility.versionStatusCheat, 1, GameProgress.Location.Local);
 		});
-		this.DrawButton("Unlock All Free Levels", delegate
+		this.DrawButton("解锁所有免费关卡", delegate
 		{
 			GameProgress.SetBool("UnlockAllFreeLevels", true, GameProgress.Location.Local);
 		});
 		if (Singleton<RewardSystem>.IsInstantiated())
 		{
-			string text = "Reward Timer Toggle\nReward time / Reset time\n";
+			string text = "奖励计时切换\n奖励时间/重置时间\n";
 			switch (Singleton<RewardSystem>.Instance.GetTimerMode())
 			{
 				case 0:
-					text += "24h / 48h";
+					text += "24小时/48小时";
 					break;
 				case 1:
-					text += "15m / 30m";
+					text += "15分钟/30分钟";
 					break;
 				case 2:
-					text += "5m / 15m";
+					text += "5分钟/15分钟";
 					break;
 				case 3:
-					text += "1m / 1m 15s";
+					text += "1分钟/1分15秒";
 					break;
 				case 4:
-					text += "5s / 10s";
+					text += "5秒/10秒";
 					break;
 			}
 			this.DrawButton(text, delegate
@@ -338,84 +338,84 @@ public class CheatsUtility : WPFMonoBehaviour
 				Singleton<RewardSystem>.Instance.ChangeTimerMode();
 			});
 		}
-		this.DrawButton("Reset snout intro", delegate
+		this.DrawButton("重置猪鼻介绍", delegate
 		{
 			GameProgress.SetInt("show_count_snout_intro", 0, GameProgress.Location.Local);
 		});
-		this.DrawButton("Add 1000 snout coins", delegate
+		this.DrawButton("添加1000猪鼻币", delegate
 		{
 			GameProgress.AddSnoutCoins(1000);
 		});
-		this.DrawButton("Add 100 scrap", delegate
+		this.DrawButton("添加100废料", delegate
 		{
 			GameProgress.AddScrap(100);
 		});
-		this.DrawButton("Unlock all custom parts", delegate
+		this.DrawButton("解锁所有自定义零件", delegate
 		{
 			this.UnlockParts(BasePart.PartTier.Common);
 			this.UnlockParts(BasePart.PartTier.Rare);
 			this.UnlockParts(BasePart.PartTier.Epic);
 			this.UnlockParts(BasePart.PartTier.Legendary);
 		});
-		this.DrawButton("Unlock all Common parts", delegate
+		this.DrawButton("解锁所有普通零件", delegate
 		{
 			this.UnlockParts(BasePart.PartTier.Common);
 		});
-		this.DrawButton("Unlock all Rare parts", delegate
+		this.DrawButton("解锁所有稀有零件", delegate
 		{
 			this.UnlockParts(BasePart.PartTier.Rare);
 		});
-		this.DrawButton("Unlock all Epic parts", delegate
+		this.DrawButton("解锁所有史诗零件", delegate
 		{
 			this.UnlockParts(BasePart.PartTier.Epic);
 		});
-		this.DrawButton("Unlock all Legendary parts", delegate
+		this.DrawButton("解锁所有传说零件", delegate
 		{
 			this.UnlockParts(BasePart.PartTier.Legendary);
 		});
-		this.DrawButton("Unlock all craftable items", delegate
+		this.DrawButton("解锁所有可制作物品", delegate
 		{
 			this.UnlockParts(BasePart.PartTier.Common, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
 			this.UnlockParts(BasePart.PartTier.Rare, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
 			this.UnlockParts(BasePart.PartTier.Epic, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
 			this.UnlockParts(BasePart.PartTier.Legendary, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
 		});
-		this.DrawButton("Reset Workshop Tutorial", delegate
+		this.DrawButton("重置工坊教程", delegate
 		{
 			GameProgress.DeleteKey("Workshop_Tutorial", GameProgress.Location.Local);
 		});
-		this.DrawButton("Reset Crate Craze popup", delegate
+		this.DrawButton("重置宝箱活动弹窗", delegate
 		{
 			GameProgress.SetBool("CrateCrazeSale_shown", false, GameProgress.Location.Local);
 		});
 		bool processPurchases = GameProgress.GetBool("Process_purchases", true, GameProgress.Location.Local, null);
-		this.DrawButton((!processPurchases) ? "Don't process purchases" : "Do process purchases", delegate
+		this.DrawButton((!processPurchases) ? "不处理购买" : "处理购买", delegate
 		{
 			GameProgress.SetBool("Process_purchases", !processPurchases, GameProgress.Location.Local);
 		});
-		this.DrawButton("CRASH CLIENT", delegate
+		this.DrawButton("崩溃客户端", delegate
 		{
 			string text2 = null;
 			text2 = text2.ToString();
 		});
-		this.DrawButton("Force Garbage Collection", delegate
+		this.DrawButton("强制垃圾回收", delegate
 		{
 			GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced);
 		});
 		bool fastNotifications = GameProgress.GetBool("fast_notifications", false, GameProgress.Location.Local, null);
-		this.DrawButton((!fastNotifications) ? "Use faster notification schedule" : "Use realtime notification schedule", delegate
+		this.DrawButton((!fastNotifications) ? "使用更快的通知间隔" : "使用实时通知间隔", delegate
 		{
 			GameProgress.SetBool("fast_notifications", !fastNotifications, GameProgress.Location.Local);
 		});
 		if (GameProgress.HasKey("notification_clicked", GameProgress.Location.Local, null))
 		{
-			this.DrawButton("Clicked notification:\n" + GameProgress.GetString("notification_clicked", "null", GameProgress.Location.Local, null), null);
+			this.DrawButton("点击过的通知:\n" + GameProgress.GetString("notification_clicked", "null", GameProgress.Location.Local, null), null);
 		}
-		this.DrawButton("Clear PlayerPrefs", delegate
+		this.DrawButton("清除PlayerPrefs", delegate
 		{
 			PlayerPrefs.DeleteAll();
 		});
-		this.DrawButton("Get all but one customizations", delegate
+		this.DrawButton("获取除一个外的所有自定义", delegate
 		{
 			for (int i = 1; i < 4; i++)
 			{
@@ -426,34 +426,34 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("Reset level to 1", delegate
+		this.DrawButton("重置等级为1", delegate
 		{
 			GameProgress.SetInt("player_level", 1, GameProgress.Location.Local);
 			GameProgress.SetInt("player_experience", 0, GameProgress.Location.Local);
 			GameProgress.SetInt("player_pending_experience", -1, GameProgress.Location.Local);
 		});
-		this.DrawButton("Set level to 5", delegate
+		this.DrawButton("设置等级为5", delegate
 		{
 			GameProgress.SetInt("player_level", 5, GameProgress.Location.Local);
 			GameProgress.SetInt("player_experience", 0, GameProgress.Location.Local);
 			GameProgress.SetInt("player_pending_experience", -1, GameProgress.Location.Local);
 		});
-		this.DrawButton("Force local game configuration '" + GameProgress.GetBool("ForceLocalGameConfiguration", false, GameProgress.Location.Local, null) + "' (requires restart)", delegate
+		this.DrawButton("强制本地游戏配置 '" + GameProgress.GetBool("ForceLocalGameConfiguration", false, GameProgress.Location.Local, null) + "'（需重启）", delegate
 		{
 		});
 		if (GameProgress.HasKey("cup_advance_cheat", GameProgress.Location.Local, null))
 		{
 			this.DrawButton(string.Concat(new object[]
 			{
-				"Current cup:\n",
+				"当前杯赛:\n",
 				CakeRaceMenu.GetCurrentLeaderboardCup().ToString(),
-				"\nNext cup:\n",
+				"\n下一杯赛:\n",
 				(PlayFabLeaderboard.Leaderboard)GameProgress.GetInt("cup_advance_cheat", 1, GameProgress.Location.Local, null)
 			}), delegate
 			{
 			});
 			int rankCheat = GameProgress.GetInt("cup_rank_cheat", 0, GameProgress.Location.Local, null);
-			this.DrawButton((!GameProgress.HasKey("cup_rank_cheat", GameProgress.Location.Local, null)) ? "Enable rank cheat" : ("Current Rank:\n" + rankCheat.ToString() + "\nLower rank?"), delegate
+			this.DrawButton((!GameProgress.HasKey("cup_rank_cheat", GameProgress.Location.Local, null)) ? "启用排名作弊" : ("当前排名:\n" + rankCheat.ToString() + "\n降低排名?"), delegate
 			{
 				switch (rankCheat)
 				{
@@ -499,7 +499,7 @@ public class CheatsUtility : WPFMonoBehaviour
 		}
 		else
 		{
-			this.DrawButton("Current cup:\n" + CakeRaceMenu.GetCurrentLeaderboardCup().ToString() + "\nAdvance to next Cup", delegate
+			this.DrawButton("当前杯赛:\n" + CakeRaceMenu.GetCurrentLeaderboardCup().ToString() + "\n晋级下一杯赛", delegate
 			{
 				int value = (int)(1 + CakeRaceMenu.GetCurrentLeaderboardCup());
 				value = Mathf.Clamp(value, (int)PlayFabLeaderboard.LowestCup(), (int)PlayFabLeaderboard.HighestCup());
@@ -510,7 +510,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			});
 		}
-		this.DrawButton("Reset cup cheats", delegate
+		this.DrawButton("重置杯赛作弊", delegate
 		{
 			if (GameProgress.HasKey("cup_advance_cheat", GameProgress.Location.Local, null))
 			{
@@ -525,14 +525,14 @@ public class CheatsUtility : WPFMonoBehaviour
 		int leaderboardTestAmount = GameProgress.GetInt("cheat_leaderboard_test", -1, GameProgress.Location.Local, null);
 		if (leaderboardTestAmount < 0)
 		{
-			this.DrawButton("Generate test leaderboard", delegate
+			this.DrawButton("生成测试排行榜", delegate
 			{
 				GameProgress.SetInt("cheat_leaderboard_test", 0, GameProgress.Location.Local);
 			});
 		}
 		else
 		{
-			this.DrawButton("Test leaderboard amount:\n" + leaderboardTestAmount.ToString(), delegate
+			this.DrawButton("测试排行榜人数:\n" + leaderboardTestAmount.ToString(), delegate
 			{
 				switch (leaderboardTestAmount)
 				{
@@ -604,7 +604,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				GameProgress.SetInt("cheat_leaderboard_test", leaderboardTestAmount, GameProgress.Location.Local);
 			});
 			int leaderboardRankCheat = GameProgress.GetInt("cheat_leaderboard_test_local_rank", -1, GameProgress.Location.Local, null);
-			this.DrawButton("Cheat player rank: " + (leaderboardRankCheat + 1), delegate
+			this.DrawButton("作弊玩家排名: " + (leaderboardRankCheat + 1), delegate
 			{
 				switch (leaderboardRankCheat + 1)
 				{
@@ -680,20 +680,20 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 				GameProgress.SetInt("cheat_leaderboard_test_local_rank", leaderboardRankCheat, GameProgress.Location.Local);
 			});
-			this.DrawButton("Clear test leaderboard", delegate
+			this.DrawButton("清除测试排行榜", delegate
 			{
 				GameProgress.DeleteKey("cheat_leaderboard_test", GameProgress.Location.Local);
 				GameProgress.DeleteKey("cheat_leaderboard_test_local_rank", GameProgress.Location.Local);
 			});
 		}
-		this.DrawButton("Reset alien machine", delegate
+		this.DrawButton("重置外星机器", delegate
 		{
 			if (GameProgress.HasKey("AlienCraftingMachineShown", GameProgress.Location.Local, null))
 			{
 				GameProgress.DeleteKey("AlienCraftingMachineShown", GameProgress.Location.Local);
 			}
 		});
-		this.DrawButton("Reset Cake Race unlock", delegate
+		this.DrawButton("重置蛋糕赛解锁", delegate
 		{
 			if (GameProgress.HasKey("CakeRaceUnlockShown", GameProgress.Location.Local, null))
 			{
@@ -704,7 +704,7 @@ public class CheatsUtility : WPFMonoBehaviour
 				GameProgress.SetBool("UnlockShown_CakeRaceButton", false, GameProgress.Location.Local);
 			}
 		});
-		this.DrawButton("Skip cake race tutorial", delegate
+		this.DrawButton("跳过蛋糕赛教程", delegate
 		{
 			int @int = GameProgress.GetInt("cake_race_total_wins", 0, GameProgress.Location.Local, null);
 			if (@int < 7)
@@ -716,13 +716,13 @@ public class CheatsUtility : WPFMonoBehaviour
 		GUILayout.EndScrollView();
 		GUI.Label(new Rect((float)Screen.width * 0.9f, (float)Screen.height * 0.93f, (float)Screen.width * 0.1f, (float)Screen.height * 0.1f), string.Concat(new string[]
 		{
-			"Debug \n(v",
+			"调试\n(v",
 			Singleton<BuildCustomizationLoader>.Instance.ApplicationVersion,
 			" - ",
 			Singleton<BuildCustomizationLoader>.Instance.SVNRevisionNumber,
 			")"
 		}));
-		if (GUI.Button(new Rect((float)Screen.width * 0.2f, (float)Screen.height * 0.92f, (float)Screen.width * 0.6f, (float)Screen.height * 0.08f), "Back to Main Menu"))
+		if (GUI.Button(new Rect((float)Screen.width * 0.2f, (float)Screen.height * 0.92f, (float)Screen.width * 0.6f, (float)Screen.height * 0.08f), "返回主菜单"))
 		{
 			Singleton<GameManager>.Instance.LoadMainMenu(false);
 		}
@@ -814,7 +814,7 @@ public class CheatsUtility : WPFMonoBehaviour
 	private static List<string> gameModeNames = new List<string>
 	{
 		"None",
-		"Cake Race\nPreview Mode"
+		"蛋糕赛\n预览模式"
 	};
 
 	private int currentButtonIndex;
