@@ -900,17 +900,24 @@ public class ConstructionUI : WPFMonoBehaviour
 				this.AddMove();
 				if (WPFMonoBehaviour.levelManager.CanPlacePartAtGridCell(num4, num5) && this.m_contraption.CanPlaceSpecificPartAt(num4, num5, partDesc.part))
 				{
-					partDesc.useCount++;
-					EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
-					BasePart basePart5 = partDesc.part;
-					if (this.m_draggingFromContraption)
+					if (this.m_draggingFromContraption || partDesc.useCount < partDesc.maxCount)
 					{
-						basePart5 = WPFMonoBehaviour.gameData.GetCustomPart(basePart5.m_partType, this.m_draggedElementCustomizationIndex);
+						partDesc.useCount++;
+						EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
+						BasePart basePart5 = partDesc.part;
+						if (this.m_draggingFromContraption)
+						{
+							basePart5 = WPFMonoBehaviour.gameData.GetCustomPart(basePart5.m_partType, this.m_draggedElementCustomizationIndex);
+						}
+						BasePart basePart6 = this.SetPartAt(num4, num5, basePart5, true);
+						this.ContraptionPartChanged(num4, num5);
+						this.PlayPartPlacedSound();
+						EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(partDesc.part.m_partType, partDesc.part.m_partTier, basePart6.transform.position));
 					}
-					BasePart basePart6 = this.SetPartAt(num4, num5, basePart5, true);
-					this.ContraptionPartChanged(num4, num5);
-					this.PlayPartPlacedSound();
-					EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(partDesc.part.m_partType, partDesc.part.m_partTier, basePart6.transform.position));
+					else
+					{
+						this.PlayRemoveSound();
+					}
 				}
 				else
 				{
