@@ -38,8 +38,9 @@ public class ContraptionIO : WPFMonoBehaviour
 				this.m_panelMode = PanelMode.Main;
 				this.BlockGameInput(true);
 			}
-			string toggleLabel = ConstructionUI.InfinitePartsEnabled ? "∞" : "限";
-			if (GUI.Button(new Rect(cx, cy + btnSize + margin, btnSize, btnSize), toggleLabel))
+			float toggleW = 140f;
+			string toggleLabel = ConstructionUI.InfinitePartsEnabled ? "无限零件开启" : "无限零件关闭";
+			if (GUI.Button(new Rect(Screen.width - toggleW - margin, cy + btnSize + margin, toggleW, btnSize), toggleLabel))
 			{
 				ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 			}
