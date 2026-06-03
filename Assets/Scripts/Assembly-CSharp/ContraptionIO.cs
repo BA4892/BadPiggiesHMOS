@@ -153,6 +153,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), overlapLabel))
 		{
 			ConstructionUI.OverlapEnabled = !ConstructionUI.OverlapEnabled;
+			PlayerPrefs.SetInt("ConstructionUI_Overlap", ConstructionUI.OverlapEnabled ? 1 : 0);
 		}
 		cy += bh + 10f;
 

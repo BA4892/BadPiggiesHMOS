@@ -46,6 +46,7 @@ public class ConstructionUI : WPFMonoBehaviour
  public static void SetFreeBuild(bool enabled)
  {
   FreeGridEnabled = enabled;
+  PlayerPrefs.SetInt("ConstructionUI_FreeGrid", enabled ? 1 : 0);
   if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
   {
    ConstructionUI ui = WPFMonoBehaviour.levelManager.ConstructionUI;
@@ -275,6 +276,9 @@ public class ConstructionUI : WPFMonoBehaviour
 
 	private void Awake()
 	{
+		FreeGridEnabled = PlayerPrefs.GetInt("ConstructionUI_FreeGrid", 0) == 1;
+		InfinitePartsEnabled = PlayerPrefs.GetInt("ConstructionUI_Infinite", 1) == 1;
+		OverlapEnabled = PlayerPrefs.GetInt("ConstructionUI_Overlap", 0) == 1;
 		EventManager.Connect<UIEvent>(new EventManager.OnEvent<UIEvent>(this.ReceiveUIEvent));
 		EventManager.Connect<CustomizePartUI.PartCustomizationEvent>(new EventManager.OnEvent<CustomizePartUI.PartCustomizationEvent>(this.OnPartCustomization));
 		int num = 0;
@@ -406,6 +410,10 @@ public class ConstructionUI : WPFMonoBehaviour
 			if (InfinitePartsEnabled && this.m_addedPartTypes.Count == 0)
 			{
 				this.AddMissingParts();
+			}
+			if (FreeGridEnabled)
+			{
+				this.ExpandGridCells();
 			}
 		}
 		if (base.GetComponent<ContraptionIO>() == null)
@@ -904,27 +912,48 @@ public class ConstructionUI : WPFMonoBehaviour
 
 	private bool IsOverGameUI()
 	{
-		if (EventSystem.current == null)
-		{
-			return false;
-		}
 		Vector3 mousePos = UnityEngine.Input.mousePosition;
-		PointerEventData pointerData = new PointerEventData(EventSystem.current);
-		pointerData.position = mousePos;
-		GraphicRaycaster[] raycasters = UnityEngine.Object.FindObjectsOfType<GraphicRaycaster>();
-		foreach (GraphicRaycaster raycaster in raycasters)
+
+		// Check uGUI via GraphicRaycaster
+		if (EventSystem.current != null)
 		{
-			Canvas canvas = raycaster.GetComponent<Canvas>();
-			if (canvas != null && (canvas.renderMode != RenderMode.WorldSpace || canvas.worldCamera != null))
+			PointerEventData pointerData = new PointerEventData(EventSystem.current);
+			pointerData.position = mousePos;
+			GraphicRaycaster[] raycasters = UnityEngine.Object.FindObjectsOfType<GraphicRaycaster>();
+			foreach (GraphicRaycaster raycaster in raycasters)
 			{
-				List<RaycastResult> results = new List<RaycastResult>();
-				raycaster.Raycast(pointerData, results);
-				if (results.Count > 0)
+				Canvas canvas = raycaster.GetComponent<Canvas>();
+				if (canvas != null && (canvas.renderMode != RenderMode.WorldSpace || canvas.worldCamera != null))
 				{
-					return true;
+					List<RaycastResult> results = new List<RaycastResult>();
+					raycaster.Raycast(pointerData, results);
+					if (results.Count > 0)
+					{
+						return true;
+					}
 				}
 			}
 		}
+
+		// Check collider-based UI (legacy buttons with colliders)
+		if (Camera.main != null)
+		{
+			Ray ray = Camera.main.ScreenPointToRay(mousePos);
+			RaycastHit hitInfo;
+			if (Physics.Raycast(ray, out hitInfo, 100f))
+			{
+				Transform t = hitInfo.collider.transform;
+				while (t != null)
+				{
+					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
+					{
+						return true;
+					}
+					t = t.parent;
+				}
+			}
+		}
+
 		return false;
 	}
 
