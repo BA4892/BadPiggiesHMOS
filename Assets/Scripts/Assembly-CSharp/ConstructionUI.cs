@@ -462,16 +462,18 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// 以暂停按钮的 Y 为准
-		Transform buildMenuTransform = this.playButton.transform.parent;
-		Transform pauseBtn = buildMenuTransform.Find("PauseButton");
-		if (pauseBtn == null)
+		// 使用 HUD 相机视口坐标固定在左上角
+		Camera hudCam = WPFMonoBehaviour.hudCamera;
+		if (hudCam == null)
 		{
 			return;
 		}
-		// 摆放顺序：PauseButton | ClearButton | PlayButton
-		Vector3 clearPos = new Vector3(pauseBtn.position.x + 80f, pauseBtn.position.y, this.clearButton.transform.position.z);
-		Vector3 playPos = new Vector3(clearPos.x + 90f, pauseBtn.position.y, this.playButton.transform.position.z);
+		float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
+		Vector3 topLeft = hudCam.ViewportToWorldPoint(new Vector3(0.05f, 0.95f, distance));
+		topLeft.z = this.playButton.transform.position.z;
+		// 摆放顺序：ClearButton | PlayButton
+		Vector3 clearPos = new Vector3(topLeft.x, topLeft.y, this.clearButton.transform.position.z);
+		Vector3 playPos = new Vector3(topLeft.x + 90f, topLeft.y, this.playButton.transform.position.z);
 		this.clearButton.transform.position = clearPos;
 		this.playButton.transform.position = playPos;
 	}
