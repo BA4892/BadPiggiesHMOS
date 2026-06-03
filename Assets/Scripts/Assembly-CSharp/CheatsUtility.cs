@@ -304,36 +304,6 @@ public class CheatsUtility : WPFMonoBehaviour
 		{
 			GameProgress.AddScrap(100);
 		});
-		this.DrawButton("解锁所有自定义零件", delegate
-		{
-			this.UnlockParts(BasePart.PartTier.Common);
-			this.UnlockParts(BasePart.PartTier.Rare);
-			this.UnlockParts(BasePart.PartTier.Epic);
-			this.UnlockParts(BasePart.PartTier.Legendary);
-		});
-		this.DrawButton("解锁所有普通零件", delegate
-		{
-			this.UnlockParts(BasePart.PartTier.Common);
-		});
-		this.DrawButton("解锁所有稀有零件", delegate
-		{
-			this.UnlockParts(BasePart.PartTier.Rare);
-		});
-		this.DrawButton("解锁所有史诗零件", delegate
-		{
-			this.UnlockParts(BasePart.PartTier.Epic);
-		});
-		this.DrawButton("解锁所有传说零件", delegate
-		{
-			this.UnlockParts(BasePart.PartTier.Legendary);
-		});
-		this.DrawButton("解锁所有可制作物品", delegate
-		{
-			this.UnlockParts(BasePart.PartTier.Common, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
-			this.UnlockParts(BasePart.PartTier.Rare, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
-			this.UnlockParts(BasePart.PartTier.Epic, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
-			this.UnlockParts(BasePart.PartTier.Legendary, CustomizationManager.PartFlags.Locked | CustomizationManager.PartFlags.Craftable);
-		});
 		this.DrawButton("重置工坊教程", delegate
 		{
 			GameProgress.DeleteKey("Workshop_Tutorial", GameProgress.Location.Local);
