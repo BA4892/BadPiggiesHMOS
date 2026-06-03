@@ -35,6 +35,7 @@ public class ContraptionIO : WPFMonoBehaviour
 			{
 				this.m_panelOpen = true;
 				this.m_panelMode = PanelMode.Main;
+				this.BlockGameInput(true);
 			}
 		}
 		else
@@ -136,6 +137,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		if (GUI.Button(new Rect(px + 10f, cy, bw, 30f), "关闭"))
 		{
 			this.m_panelOpen = false;
+			this.BlockGameInput(false);
 		}
 	}
 
@@ -213,6 +215,7 @@ public class ContraptionIO : WPFMonoBehaviour
 			{
 				LoadContraption(filePath);
 				this.m_panelOpen = false;
+				this.BlockGameInput(false);
 			}
 
 			// Delete button (×)
@@ -335,6 +338,14 @@ public class ContraptionIO : WPFMonoBehaviour
 		}
 
 		Debug.Log("已载入: " + Path.GetFileName(filePath));
+	}
+
+	private void BlockGameInput(bool block)
+	{
+		if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
+		{
+			WPFMonoBehaviour.levelManager.ConstructionUI.enabled = !block;
+		}
 	}
 
 	private static string SanitizeFileName(string name)
