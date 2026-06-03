@@ -462,15 +462,17 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// 放在屏幕中心
-		Camera hudCam = WPFMonoBehaviour.hudCamera;
-		if (hudCam == null) return;
-		float distance = this.playButton.transform.position.z - hudCam.transform.position.z;
-		Vector3 center = hudCam.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, distance));
-		center.z = this.playButton.transform.position.z;
-		// 首次定位：居中，间隔 90
-		this.clearButton.transform.position = new Vector3(center.x - 45f, center.y, this.clearButton.transform.position.z);
-		this.playButton.transform.position = new Vector3(center.x + 45f, center.y, this.playButton.transform.position.z);
+		// 使用原来的坐标转换方法放到网格中心
+		Vector3 gridCenter = new Vector3(0f, 0f, 0f);
+		this.SetHudPositionFromRelativeLevelPosition(this.clearButton, gridCenter, new Vector3(-45f, 0f, 0f));
+		this.SetHudPositionFromRelativeLevelPosition(this.playButton, gridCenter, new Vector3(45f, 0f, 0f));
+		// 调试输出
+		Debug.Log(string.Concat(new object[]
+		{
+			"SetButtonPositions: 屏幕=", Screen.width, "x", Screen.height,
+			" clearPos=(", this.clearButton.transform.position.x, ",", this.clearButton.transform.position.y, ")",
+			" playPos=(", this.playButton.transform.position.x, ",", this.playButton.transform.position.y, ")"
+		}));
 		// 拖拽逻辑：鼠标拖动按钮时跟随并输出位置
 		this.DragButton(this.clearButton, "ClearButton");
 		this.DragButton(this.playButton, "PlayButton");
