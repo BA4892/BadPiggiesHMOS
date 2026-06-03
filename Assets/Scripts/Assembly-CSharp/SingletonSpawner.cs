@@ -23,7 +23,7 @@ public class SingletonSpawner : MonoBehaviour
 		{
 			return;
 		}
-		Application.targetFrameRate = 60;
+		Application.targetFrameRate = 120;
 		foreach (GameObject gameObject in this.m_commonSingletons)
 		{
 			if (!GameObject.Find(gameObject.name))

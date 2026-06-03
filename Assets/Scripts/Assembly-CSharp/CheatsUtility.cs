@@ -199,20 +199,6 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		if (Application.targetFrameRate == 60)
-		{
-			this.DrawButton("设为低帧率", delegate
-			{
-				Application.targetFrameRate = 25;
-			});
-		}
-		else
-		{
-			this.DrawButton("恢复默认帧率", delegate
-			{
-				Application.targetFrameRate = 60;
-			});
-		}
 		this.DrawButton("解锁所有关卡", delegate
 		{
 			GameProgress.SetBool("UnlockAllLevels", true, GameProgress.Location.Local);
