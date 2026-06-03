@@ -53,7 +53,7 @@ public class PartCounter : MonoBehaviour
 			}
 		}
 		Material result;
-		if (index == 0)
+		if (index == 0 && !ConstructionUI.InfinitePartsEnabled)
 		{
 			if (num == 0)
 			{
