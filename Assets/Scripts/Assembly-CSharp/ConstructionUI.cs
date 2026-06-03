@@ -172,7 +172,7 @@ public class ConstructionUI : WPFMonoBehaviour
 							partDesc.coordX = num;
 							partDesc.coordY = num2;
 							partDesc.useCount = 0;
-							partDesc.maxCount = partTypeCount;
+							partDesc.maxCount = int.MaxValue;
 							partDesc.customPartIndex = 0;
 							if (WPFMonoBehaviour.levelManager.m_sandbox && !(WPFMonoBehaviour.levelManager.CurrentGameMode is CakeRaceMode))
 							{
@@ -348,7 +348,7 @@ public class ConstructionUI : WPFMonoBehaviour
 							partDesc.coordX = num;
 							partDesc.coordY = num2;
 							partDesc.useCount = WPFMonoBehaviour.levelManager.ContraptionProto.GetPartCount(component.m_partType);
-							partDesc.maxCount = partTypeCount;
+							partDesc.maxCount = int.MaxValue;
 							partDesc.customPartIndex = 0;
 							if (WPFMonoBehaviour.levelManager.m_sandbox)
 							{
@@ -912,7 +912,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num6 = Mathf.RoundToInt(vector6.x);
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
-			if (!basePart7 && (pointer.down || (this.m_allowDragPlacement && pointer.dragging)) && partDesc2.useCount < partDesc2.maxCount)
+			if (!basePart7 && (pointer.down || (this.m_allowDragPlacement && pointer.dragging)))
 			{
 				bool flag2 = this.TryPlacePartAtGridCell(num6, num7, partDesc2);
 				if (flag2)
@@ -920,7 +920,7 @@ public class ConstructionUI : WPFMonoBehaviour
 					this.AddMove();
 				}
 			}
-			else if (basePart7 && basePart7.CanEncloseParts() && partDesc2.part.CanBeEnclosed() && pointer.up && (!basePart7.enclosedPart || partDesc2.part.m_partType != basePart7.enclosedPart.m_partType) && partDesc2.useCount < partDesc2.maxCount)
+			else if (basePart7 && basePart7.CanEncloseParts() && partDesc2.part.CanBeEnclosed() && pointer.up && (!basePart7.enclosedPart || partDesc2.part.m_partType != basePart7.enclosedPart.m_partType))
 			{
 				bool flag3 = this.TryPlacePartAtGridCell(num6, num7, partDesc2);
 				if (flag3)
