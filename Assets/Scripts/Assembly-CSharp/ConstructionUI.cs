@@ -332,6 +332,10 @@ public class ConstructionUI : WPFMonoBehaviour
 			this.moveDownButton = this.moveButtons.transform.Find("MoveDownButton").gameObject;
 			this.partSelector = gameObject3.transform.Find("InGameBuildMenu").Find("PartSelector").GetComponent<PartSelector>();
 			this.partSelector.SetParts(this.m_partDescs);
+			if (InfinitePartsEnabled && this.m_addedPartTypes.Count == 0)
+			{
+				this.AddMissingParts();
+			}
 		}
 		if (base.GetComponent<ContraptionIO>() == null)
 		{
