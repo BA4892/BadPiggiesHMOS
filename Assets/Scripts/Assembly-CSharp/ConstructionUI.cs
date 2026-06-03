@@ -11,11 +11,50 @@ public class ConstructionUI : WPFMonoBehaviour
   InfinitePartsEnabled = enabled;
   if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
   {
-   foreach (ConstructionUI.PartDesc partDesc in WPFMonoBehaviour.levelManager.ConstructionUI.PartDescriptors)
+   ConstructionUI constructionUI = WPFMonoBehaviour.levelManager.ConstructionUI;
+   if (enabled)
+   {
+    constructionUI.AddMissingParts();
+   }
+   foreach (ConstructionUI.PartDesc partDesc in constructionUI.PartDescriptors)
    {
     partDesc.maxCount = enabled ? int.MaxValue : partDesc.originalMaxCount;
     EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
    }
+  }
+ }
+
+ private void AddMissingParts()
+ {
+  foreach (GameObject gameObject in WPFMonoBehaviour.gameData.m_parts)
+  {
+   BasePart basePart = gameObject.GetComponent<BasePart>();
+   if (basePart == null)
+    continue;
+   bool alreadyExists = false;
+   foreach (ConstructionUI.PartDesc existing in this.m_partDescs)
+   {
+    if (existing.part.m_partType == basePart.m_partType)
+    {
+     alreadyExists = true;
+     break;
+    }
+   }
+   if (!alreadyExists)
+   {
+    ConstructionUI.PartDesc partDesc = new ConstructionUI.PartDesc();
+    partDesc.part = basePart;
+    partDesc.useCount = 0;
+    partDesc.originalMaxCount = 0;
+    partDesc.maxCount = int.MaxValue;
+    partDesc.customPartIndex = 0;
+    partDesc.tex = null;
+    this.m_partDescs.Add(partDesc);
+   }
+  }
+  if (this.partSelector != null)
+  {
+   this.partSelector.SetParts(this.m_partDescs);
   }
  }
 	public List<ConstructionUI.PartDesc> PartDescriptors
