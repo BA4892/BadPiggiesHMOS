@@ -51,7 +51,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		switch (this.m_panelMode)
 		{
 			case PanelMode.Main:
-				panelH = 200f;
+				panelH = 260f;
 				break;
 			case PanelMode.Save:
 				panelH = 260f;
@@ -104,6 +104,13 @@ public class ContraptionIO : WPFMonoBehaviour
 		{
 			RefreshFileList();
 			this.m_panelMode = PanelMode.Load;
+		}
+		cy += bh + 10f;
+
+		string toggleLabel = ConstructionUI.InfinitePartsEnabled ? "∞  无限零件 [开]" : "∞  无限零件 [关]";
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), toggleLabel))
+		{
+			ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 		}
 		cy += bh + 10f;
 
