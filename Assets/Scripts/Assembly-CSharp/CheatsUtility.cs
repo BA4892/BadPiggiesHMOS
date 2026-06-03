@@ -174,31 +174,6 @@ public class CheatsUtility : WPFMonoBehaviour
 				}
 			}
 		});
-		this.DrawButton("沙盒零件无限", delegate
-		{
-			IEnumerator enumerator = Enum.GetValues(typeof(BasePart.PartType)).GetEnumerator();
-			try
-			{
-				while (enumerator.MoveNext())
-				{
-					object obj = enumerator.Current;
-					BasePart.PartType partType = (BasePart.PartType)obj;
-					if (partType != BasePart.PartType.Unknown && partType != BasePart.PartType.ObsoleteWheel && partType != BasePart.PartType.JetEngine)
-					{
-						int sandboxPartCount = GameProgress.GetSandboxPartCount(partType);
-						GameProgress.AddSandboxParts(partType, 99 - sandboxPartCount, false);
-					}
-				}
-			}
-			finally
-			{
-				IDisposable disposable;
-				if ((disposable = (enumerator as IDisposable)) != null)
-				{
-					disposable.Dispose();
-				}
-			}
-		});
 		this.DrawButton("解锁所有关卡", delegate
 		{
 			GameProgress.SetBool("UnlockAllLevels", true, GameProgress.Location.Local);
