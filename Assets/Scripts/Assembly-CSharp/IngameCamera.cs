@@ -358,6 +358,19 @@ public class IngameCamera : WPFMonoBehaviour
 
 	private void UpdateCameraBuilding(ref Vector3 currentPos, ref float currentFOV)
 	{
+		if (ConstructionUI.FreeGridEnabled)
+		{
+			// 自由建造模式下自由拖动/缩放，不拉回视角
+			this.DoPanning();
+			float zoomDelta2 = this.GetZoomDelta();
+			currentFOV += zoomDelta2;
+			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
+			Vector3 vector2 = this.GetPanDelta();
+			currentPos += vector2;
+			this.m_returnToCenterTimer = 0f;
+			this.m_returnToCenterSpeed = 0f;
+			return;
+		}
 		Vector3 target = (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position + this.panPosition;
 		Vector3 a = target - currentPos;
 		currentPos += a * GameTime.DeltaTime * 4f;
@@ -560,7 +573,7 @@ public class IngameCamera : WPFMonoBehaviour
 		{
 			this.m_returningToDefaultPosition = false;
 		}
-		if (this.m_returningToDefaultPosition)
+		if (!ConstructionUI.FreeGridEnabled && this.m_returningToDefaultPosition)
 		{
 			if (this.m_freeCameraMode)
 			{
@@ -596,7 +609,7 @@ public class IngameCamera : WPFMonoBehaviour
 				currentFOV += 0.2f * this.m_returnToCenterSpeed * num4 * Time.deltaTime;
 			}
 		}
-		else if (!this.isPanning && zoomDelta == 0f)
+		else if (!ConstructionUI.FreeGridEnabled && !this.isPanning && zoomDelta == 0f)
 		{
 			this.m_returnToCenterTimer += Time.deltaTime;
 			if (this.m_returnToCenterTimer > 4f)
