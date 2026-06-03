@@ -1626,7 +1626,8 @@ public class Contraption : WPFMonoBehaviour
             newPart.m_coordX = x;
             newPart.m_coordY = y;
             float num = -(float)(x + 2 * y) / 100000f;
-            newPart.transform.localPosition = new Vector3((float)x, (float)y, -0.1f + newPart.m_ZOffset + num);
+            float overlapDepth = (float)stack.Count * 0.002f;
+            newPart.transform.localPosition = new Vector3((float)x, (float)y, -0.1f + newPart.m_ZOffset + num - overlapDepth);
         }
         this.m_parts.Add(newPart);
         if (newPart.m_partType == BasePart.PartType.Pig && this.m_hasSuperMagnet)
