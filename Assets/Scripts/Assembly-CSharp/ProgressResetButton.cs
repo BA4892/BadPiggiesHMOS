@@ -4,9 +4,16 @@ public class ProgressResetButton : MonoBehaviour
 {
 	private void OnGUI()
 	{
-		if ((Singleton<BuildCustomizationLoader>.Instance.CheatsEnabled || Singleton<BuildCustomizationLoader>.Instance.LessCheats) && GUI.Button(new Rect(0f, ((float)Screen.height - 100f) * 0.5f, 120f, 100f), "选项"))
+		if (Singleton<BuildCustomizationLoader>.Instance.CheatsEnabled || Singleton<BuildCustomizationLoader>.Instance.LessCheats)
 		{
-			Singleton<GameManager>.Instance.LoadCheatsPanel();
+			GUILayout.BeginArea(new Rect(0f, 0f, (float)Screen.width * 0.3f, (float)Screen.height));
+			GUILayout.FlexibleSpace();
+			if (GUILayout.Button("选项"))
+			{
+				Singleton<GameManager>.Instance.LoadCheatsPanel();
+			}
+			GUILayout.FlexibleSpace();
+			GUILayout.EndArea();
 		}
 	}
 }
