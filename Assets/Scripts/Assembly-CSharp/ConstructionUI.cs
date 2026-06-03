@@ -907,11 +907,24 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return false;
 		}
+		Vector3 mousePos = UnityEngine.Input.mousePosition;
 		PointerEventData pointerData = new PointerEventData(EventSystem.current);
-		pointerData.position = UnityEngine.Input.mousePosition;
-		List<RaycastResult> results = new List<RaycastResult>();
-		EventSystem.current.RaycastAll(pointerData, results);
-		return results.Count > 0;
+		pointerData.position = mousePos;
+		GraphicRaycaster[] raycasters = UnityEngine.Object.FindObjectsOfType<GraphicRaycaster>();
+		foreach (GraphicRaycaster raycaster in raycasters)
+		{
+			Canvas canvas = raycaster.GetComponent<Canvas>();
+			if (canvas != null && (canvas.renderMode != RenderMode.WorldSpace || canvas.worldCamera != null))
+			{
+				List<RaycastResult> results = new List<RaycastResult>();
+				raycaster.Raycast(pointerData, results);
+				if (results.Count > 0)
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private void HandleDragging()
@@ -948,7 +961,7 @@ public class ConstructionUI : WPFMonoBehaviour
 				}
 			}
 		}
-		if (pointer.up)
+		if (pointer.up && !this.IsOverGameUI())
 		{
 			if (this.m_dragStarted && this.m_draggedElement == -1)
 			{
@@ -1041,7 +1054,7 @@ public class ConstructionUI : WPFMonoBehaviour
 					this.m_mouseOverCell.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
 				}
 			}
-			if (pointer.up)
+			if (pointer.up && !this.IsOverGameUI())
 			{
 				partDesc.customPartIndex = this.m_draggedElementCustomizationIndex;
 				this.AddMove();
