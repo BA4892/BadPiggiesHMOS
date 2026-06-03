@@ -31,30 +31,18 @@ public class ContraptionIO : WPFMonoBehaviour
 			float btnSize = 60f;
 			float margin = 10f;
 			float cx = Screen.width - btnSize - margin;
-			float cy = (Screen.height - btnSize) / 2f;
+			float cy = (Screen.height - btnSize * 2f - margin) / 2f;
 			if (GUI.Button(new Rect(cx, cy, btnSize, btnSize), "载具"))
 			{
 				this.m_panelOpen = true;
 				this.m_panelMode = PanelMode.Main;
 				this.BlockGameInput(true);
 			}
-			float toggleW = 140f;
-			string toggleLabel = ConstructionUI.InfinitePartsEnabled ? "无限零件开启" : "无限零件关闭";
-			if (GUI.Button(new Rect(Screen.width - toggleW - margin, cy + btnSize + margin, toggleW, btnSize), toggleLabel))
+			if (GUI.Button(new Rect(cx, cy + btnSize + margin, btnSize, btnSize), "建造"))
 			{
-				ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
-			}
-			float gridToggleW = 140f;
-			string gridLabel = ConstructionUI.FreeGridEnabled ? "自由建造开启" : "自由建造关闭";
-			if (GUI.Button(new Rect(Screen.width - gridToggleW - margin, cy + (btnSize + margin) * 2f, gridToggleW, btnSize), gridLabel))
-			{
-				ConstructionUI.SetFreeBuild(!ConstructionUI.FreeGridEnabled);
-			}
-			float overlapToggleW = 140f;
-			string overlapLabel = ConstructionUI.OverlapEnabled ? "重叠建造开启" : "重叠建造关闭";
-			if (GUI.Button(new Rect(Screen.width - overlapToggleW - margin, cy + (btnSize + margin) * 3f, overlapToggleW, btnSize), overlapLabel))
-			{
-				ConstructionUI.OverlapEnabled = !ConstructionUI.OverlapEnabled;
+				this.m_panelOpen = true;
+				this.m_panelMode = PanelMode.Build;
+				this.BlockGameInput(true);
 			}
 		}
 		else
@@ -73,6 +61,9 @@ public class ContraptionIO : WPFMonoBehaviour
 			case PanelMode.Main:
 				panelH = 200f;
 				break;
+			case PanelMode.Build:
+				panelH = 250f;
+				break;
 			case PanelMode.Save:
 				panelH = 260f;
 				break;
@@ -88,12 +79,16 @@ public class ContraptionIO : WPFMonoBehaviour
 		float py = (Screen.height - panelH) / 2f;
 
 		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
-		GUI.Box(new Rect(px, py, panelW, panelH), "载具管理");
+		string boxTitle = (this.m_panelMode == PanelMode.Build) ? "建造选项" : "载具管理";
+		GUI.Box(new Rect(px, py, panelW, panelH), boxTitle);
 
 		switch (this.m_panelMode)
 		{
 			case PanelMode.Main:
 				DrawMainButtons(px, py, panelW);
+				break;
+			case PanelMode.Build:
+				DrawBuildPanel(px, py, panelW);
 				break;
 			case PanelMode.Save:
 				DrawSavePanel(px, py, panelW);
@@ -124,6 +119,40 @@ public class ContraptionIO : WPFMonoBehaviour
 		{
 			RefreshFileList();
 			this.m_panelMode = PanelMode.Load;
+		}
+		cy += bh + 10f;
+
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "关闭"))
+		{
+			this.m_panelOpen = false;
+			this.BlockGameInput(false);
+		}
+	}
+
+	private void DrawBuildPanel(float px, float py, float panelW)
+	{
+		float bw = panelW - 20f;
+		float bh = 40f;
+		float cy = py + 35f;
+
+		string infiniteLabel = ConstructionUI.InfinitePartsEnabled ? "✔ 无限零件" : "  无限零件";
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), infiniteLabel))
+		{
+			ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
+		}
+		cy += bh + 10f;
+
+		string freeGridLabel = ConstructionUI.FreeGridEnabled ? "✔ 自由建造" : "  自由建造";
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), freeGridLabel))
+		{
+			ConstructionUI.SetFreeBuild(!ConstructionUI.FreeGridEnabled);
+		}
+		cy += bh + 10f;
+
+		string overlapLabel = ConstructionUI.OverlapEnabled ? "✔ 重叠建造" : "  重叠建造";
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), overlapLabel))
+		{
+			ConstructionUI.OverlapEnabled = !ConstructionUI.OverlapEnabled;
 		}
 		cy += bh + 10f;
 
@@ -356,6 +385,7 @@ public class ContraptionIO : WPFMonoBehaviour
 	private enum PanelMode
 	{
 		Main,
+		Build,
 		Save,
 		Load,
 		ConfirmDelete
