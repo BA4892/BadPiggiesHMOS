@@ -321,7 +321,7 @@ public class BaseGameMode : GameMode
                 this.levelManager.TimeElapsed = 0f;
                 this.levelManager.PartsInGoal.Clear();
                 this.levelManager.TimeStarted = false;
-                this.levelManager.PigStartPosition = base.ContraptionProto.FindPig().transform.position;
+                this.levelManager.PigStartPosition = ((base.ContraptionProto.FindPig() != null) ? base.ContraptionProto.FindPig().transform.position : Vector3.zero);
                 if (this.levelManager.ConstructionUI)
                 {
                     this.levelManager.ConstructionUI.SetEnabled(false, false);
