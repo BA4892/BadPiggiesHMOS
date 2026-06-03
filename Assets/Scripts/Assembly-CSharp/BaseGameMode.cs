@@ -434,8 +434,7 @@ public class BaseGameMode : GameMode
         {
             case UIEvent.Type.Building:
                 this.levelManager.ConstructionUI.transform.position = this.levelManager.StartingPosition;
-                this.levelManager.ContraptionProto.transform.position = this.levelManager.StartingPosition;
-                this.levelManager.ConstructionUI.CheckUnlockedParts();
+                            this.levelManager.ContraptionProto.transform.position = this.levelManager.StartingPosition;
                 break;
             case UIEvent.Type.LevelSelection:
                 if (this.levelManager.gameState == LevelManager.GameState.PausedWhileBuilding)
