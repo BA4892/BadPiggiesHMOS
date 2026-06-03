@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class ConstructionUI : WPFMonoBehaviour
 {
@@ -895,6 +896,15 @@ public class ConstructionUI : WPFMonoBehaviour
 		this.OnCustomPartListClosed(BasePart.PartType.Unknown);
 	}
 
+	private bool IsOverGameUI()
+	{
+		if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+		{
+			return true;
+		}
+		return false;
+	}
+
 	private void HandleDragging()
 	{
 		if (WPFMonoBehaviour.levelManager.gameState != LevelManager.GameState.Building)
@@ -904,7 +914,7 @@ public class ConstructionUI : WPFMonoBehaviour
 		GuiManager.Pointer pointer = GuiManager.GetPointer();
 		int constructionUiRows = this.m_partDescs.Count / this.m_itemsPerRow + ((this.m_partDescs.Count % this.m_itemsPerRow != 0) ? 1 : 0);
 		WPFMonoBehaviour.levelManager.m_constructionUiRows = constructionUiRows;
-		if (pointer.down && !pointer.onWidget && this.m_draggedElement == -1 && !this.m_dragStarted)
+		if (pointer.down && !pointer.onWidget && !this.IsOverGameUI() && this.m_draggedElement == -1 && !this.m_dragStarted)
 		{
 			Vector3 a = WPFMonoBehaviour.ScreenToZ0(pointer.position);
 			Vector3 vector = a - base.transform.position;
@@ -1058,7 +1068,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num6 = Mathf.RoundToInt(vector6.x);
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
-			if ((!basePart7 || ConstructionUI.OverlapEnabled) && pointer.down && partDesc2.useCount < partDesc2.maxCount)
+			if ((!basePart7 || ConstructionUI.OverlapEnabled) && pointer.down && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
 			{
 				bool flag2 = this.TryPlacePartAtGridCell(num6, num7, partDesc2);
 				if (flag2)
