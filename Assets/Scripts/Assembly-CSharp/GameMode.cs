@@ -94,9 +94,14 @@ public abstract class GameMode
                     this.levelManager.SetGameState(LevelManager.GameState.Building);
                 }
                 break;
-            case UIEvent.Type.Play:
+             case UIEvent.Type.Play:
                 if (!this.levelManager.ConstructionUI.IsDragging())
                 {
+                    // 必须放置小猪才能开始游戏
+                    if (!this.levelManager.ContraptionProto.HasPart(BasePart.PartType.Pig))
+                    {
+                        return true;
+                    }
                     this.levelManager.CheckForLevelStartAchievements();
                     LevelManager.GameState gameState = (this.levelManager.gameState != LevelManager.GameState.Building) ? LevelManager.GameState.Continue : LevelManager.GameState.Running;
                     if (this.levelManager.gameState == LevelManager.GameState.Building)
