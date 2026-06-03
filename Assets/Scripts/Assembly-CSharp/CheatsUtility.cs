@@ -202,13 +202,6 @@ public class CheatsUtility : WPFMonoBehaviour
 		{
 			GameProgress.AddLootcrate(LootCrateType.Gold, 1);
 		});
-		this.DrawButton("添加10个胶水/磁铁/加速/夜视", delegate
-		{
-			GameProgress.AddSuperGlue(10);
-			GameProgress.AddSuperMagnet(10);
-			GameProgress.AddTurboCharge(10);
-			GameProgress.AddNightVision(10);
-		});
 		this.DrawButton("解锁所有沙盒", delegate
 		{
 			GameProgress.UnlockButton("EpisodeButtonSandbox");
