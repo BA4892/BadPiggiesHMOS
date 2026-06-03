@@ -242,32 +242,45 @@ public class IngameCamera : WPFMonoBehaviour
 		switch (gameState)
 		{
 			case LevelManager.GameState.Building:
-				if (this.m_state != IngameCamera.CameraState.Building)
-				{
-					this.StopTransitionToPreview();
-				}
-				this.m_state = IngameCamera.CameraState.Building;
-				this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
-				break;
+			  if (this.m_state != IngameCamera.CameraState.Building)
+			  {
+			   this.StopTransitionToPreview();
+			   if (this.m_savedBuildCameraPosition != Vector3.zero)
+			   {
+			    this.panPosition = this.m_savedBuildCameraPosition - (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position;
+			    this.currentPos = this.m_savedBuildCameraPosition;
+			    this.currentFOV = this.m_savedBuildCameraZoom;
+			    this.m_savedBuildCameraPosition = Vector3.zero;
+			   }
+			   else
+			   {
+			    this.panPosition = Vector3.zero;
+			   }
+			   this.m_state = IngameCamera.CameraState.Building;
+			  }
+			  this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
+			  break;
 			case LevelManager.GameState.Preview:
-				this.currentPos = this.m_cameraPreview.ControlPoints[0].position;
-				this.currentFOV = this.m_cameraPreview.ControlPoints[0].zoom;
-				break;
+			 this.currentPos = this.m_cameraPreview.ControlPoints[0].position;
+			 this.currentFOV = this.m_cameraPreview.ControlPoints[0].zoom;
+			 break;
 			case LevelManager.GameState.PreviewMoving:
-				this.m_cameraPreview.UpdateCameraPreview(ref this.currentPos, ref this.currentFOV);
-				if (this.m_cameraPreview.Done)
-				{
-					WPFMonoBehaviour.levelManager.CameraPreviewDone();
-				}
-				break;
+			 this.m_cameraPreview.UpdateCameraPreview(ref this.currentPos, ref this.currentFOV);
+			 if (this.m_cameraPreview.Done)
+			 {
+			  WPFMonoBehaviour.levelManager.CameraPreviewDone();
+			 }
+			 break;
 			case LevelManager.GameState.PreviewWhileBuilding:
-				if (this.m_state == IngameCamera.CameraState.Building)
-				{
-					this.m_state = IngameCamera.CameraState.Preview;
-					base.StartCoroutine("EnablePreviewMode");
-				}
-				this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
-				break;
+			 if (this.m_state == IngameCamera.CameraState.Building)
+			 {
+			  this.m_savedBuildCameraPosition = this.currentPos;
+			  this.m_savedBuildCameraZoom = this.currentFOV;
+			  this.m_state = IngameCamera.CameraState.Preview;
+			  base.StartCoroutine("EnablePreviewMode");
+			 }
+			 this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
+			 break;
 			case LevelManager.GameState.PreviewWhileRunning:
 				this.m_state = IngameCamera.CameraState.Preview;
 				this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
@@ -329,7 +342,8 @@ public class IngameCamera : WPFMonoBehaviour
 
 	private void UpdateCameraBuilding(ref Vector3 currentPos, ref float currentFOV)
 	{
-		Vector3 a = (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position - currentPos;
+		Vector3 target = (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position + this.panPosition;
+		Vector3 a = target - currentPos;
 		currentPos += a * GameTime.DeltaTime * 4f;
 		float num = this.m_cameraBuildZoom - currentFOV;
 		currentFOV += num * GameTime.DeltaTime * 4f;
@@ -631,11 +645,6 @@ public class IngameCamera : WPFMonoBehaviour
 				currentPos += vector;
 			}
 		}
-		if (GuiManager.GetPointer().doubleClick && !GuiManager.GetPointer().onWidget)
-		{
-			WPFMonoBehaviour.levelManager.SetGameState(LevelManager.GameState.Building);
-			Singleton<AudioManager>.Instance.Play2dEffect(WPFMonoBehaviour.gameData.commonAudioCollection.cameraZoomIn);
-		}
 	}
 
 	private Vector3 GetPanDelta()
@@ -867,6 +876,9 @@ public class IngameCamera : WPFMonoBehaviour
 	private Vector3 m_panStartPosition;
 
 	private int m_panTouchFingerId;
+
+	private Vector3 m_savedBuildCameraPosition;
+	private float m_savedBuildCameraZoom;
 
 	private float m_transitionTimer;
 

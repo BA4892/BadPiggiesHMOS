@@ -3,6 +3,12 @@ using UnityEngine;
 
 public class GuiManager : Singleton<GuiManager>
 {
+	[Header("Viewport Scaling")]
+	[SerializeField]
+	private float m_referenceScreenHeight = 1080f;
+
+	private float m_baseOrthographicSize;
+
 	public static int PointerCount
 	{
 		get
@@ -113,6 +119,7 @@ public class GuiManager : Singleton<GuiManager>
 			this.m_originalResolutionHeightDescktop = Screen.currentResolution.height;
 			this.m_originalResolutionWidthDescktop = Screen.currentResolution.width;
 		}
+		this.ApplyViewportScaling();
 	}
 
 	public bool IsEnabled
@@ -447,6 +454,29 @@ public class GuiManager : Singleton<GuiManager>
 		{
 			this.SetFullscreen();
 		}
+	}
+
+	private void ApplyViewportScaling()
+	{
+		if (this.m_referenceScreenHeight <= 0f)
+		{
+			return;
+		}
+		Camera camera = this.FindCamera();
+		if (!camera)
+		{
+			return;
+		}
+		if (this.m_baseOrthographicSize <= 0f)
+		{
+			this.m_baseOrthographicSize = camera.orthographicSize;
+		}
+		float num = (float)Screen.height / this.m_referenceScreenHeight;
+		if (DeviceInfo.ActiveDeviceFamily != DeviceInfo.DeviceFamily.Pc)
+		{
+			num = Mathf.Max(num, 1.2f);
+		}
+		camera.orthographicSize = this.m_baseOrthographicSize / num;
 	}
 
 	public void SetFullscreen()

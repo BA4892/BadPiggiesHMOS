@@ -4,25 +4,24 @@ public class InGameMechanicInfoScreen : MonoBehaviour
 {
 	private void OnEnable()
 	{
-		if (WPFMonoBehaviour.levelManager != null)
-		{
-			this.m_SuperAutoBuildButton.GetComponent<Button>().Lock(!WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed);
-			this.m_SuperAutoBuildButton.transform.Find("Disabled").gameObject.SetActive(!WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed);
-			this.m_SuperAutoBuildButton.transform.Find("Disabled").GetComponent<Renderer>().enabled = true;
-			int num = GameProgress.BluePrintCount();
-			if (WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed && num > 0)
-			{
-				GameObject gameObject = this.m_SuperAutoBuildButton.transform.Find("AmountText").gameObject;
-				GameObject gameObject2 = this.m_SuperAutoBuildButton.transform.Find("AmountTextShadow").gameObject;
-				if (gameObject && gameObject2)
-				{
-					gameObject.GetComponent<TextMesh>().text = num.ToString();
-					gameObject2.GetComponent<TextMesh>().text = num.ToString();
-				}
-			}
-		}
-		Singleton<KeyListener>.Instance.GrabFocus(this);
-		KeyListener.keyReleased += this.HandleKeyListenerkeyReleased;
+	 if (WPFMonoBehaviour.levelManager != null)
+	 {
+	  this.m_SuperAutoBuildButton.GetComponent<Button>().Lock(!WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed);
+	  this.m_SuperAutoBuildButton.transform.Find("Disabled").gameObject.SetActive(!WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed);
+	  this.m_SuperAutoBuildButton.transform.Find("Disabled").GetComponent<Renderer>().enabled = true;
+	  if (WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed)
+	  {
+	   GameObject gameObject = this.m_SuperAutoBuildButton.transform.Find("AmountText").gameObject;
+	   GameObject gameObject2 = this.m_SuperAutoBuildButton.transform.Find("AmountTextShadow").gameObject;
+	   if (gameObject && gameObject2)
+	   {
+	    gameObject.GetComponent<TextMesh>().text = "∞";
+	    gameObject2.GetComponent<TextMesh>().text = "∞";
+	   }
+	  }
+	 }
+	 Singleton<KeyListener>.Instance.GrabFocus(this);
+	 KeyListener.keyReleased += this.HandleKeyListenerkeyReleased;
 	}
 
 	private void Start()

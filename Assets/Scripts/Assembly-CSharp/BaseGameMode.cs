@@ -487,35 +487,17 @@ public class BaseGameMode : GameMode
             case UIEvent.Type.SuperBlueprint:
                 if (this.levelManager.SuperBluePrintsAllowed && this.levelManager.m_threeStarContraption.Count > 0 && this.levelManager.gameState == LevelManager.GameState.Building && WPFMonoBehaviour.ingameCamera.IsShowingBuildGrid(1f))
                 {
-                    bool flag = GameProgress.GetBool(Singleton<GameManager>.Instance.CurrentSceneName + "_autobuild_available", false, GameProgress.Location.Local, null);
-                    int num = GameProgress.BluePrintCount();
-                    if (num == 0 && !flag)
+                    GameObject superBuildSelection = this.levelManager.InGameGUI.BuildMenu.SuperBuildSelection;
+                    GameObject autoBuildButton = this.levelManager.InGameGUI.BuildMenu.AutoBuildButton;
+                    if (superBuildSelection != null && !superBuildSelection.gameObject.activeSelf)
                     {
-                        Singleton<GuiManager>.Instance.IsEnabled = true;
-                        this.levelManager.ShowPurchaseDialog(IapManager.InAppPurchaseItemType.BlueprintSingle);
-                    }
-                    else
-                    {
-                        if (!flag && num > 0)
+                        if (autoBuildButton != null)
                         {
-                            GameProgress.SetBluePrintCount(--num);
-                            GameProgress.SetBool(Singleton<GameManager>.Instance.CurrentSceneName + "_autobuild_available", true, GameProgress.Location.Local);
-                            flag = true;
-                            GameProgress.Save();
-                            EventManager.Send(new InGameBuildMenu.AutoBuildEvent(num, true));
-                        }
-                        GameObject superBuildSelection = this.levelManager.InGameGUI.BuildMenu.SuperBuildSelection;
-                        if (flag && !superBuildSelection.gameObject.activeSelf)
-                        {
-                            GameObject autoBuildButton = this.levelManager.InGameGUI.BuildMenu.AutoBuildButton;
                             autoBuildButton.SetActive(false);
-                            superBuildSelection.SetActive(true);
                         }
-                        if (flag)
-                        {
-                            EventManager.Send(new UIEvent(UIEvent.Type.RotateSuperBluePrints));
-                        }
+                        superBuildSelection.SetActive(true);
                     }
+                    EventManager.Send(new UIEvent(UIEvent.Type.RotateSuperBluePrints));
                 }
                 break;
             case UIEvent.Type.RotateSuperBluePrints:

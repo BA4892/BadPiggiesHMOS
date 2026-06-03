@@ -533,10 +533,13 @@ public class Pig : BasePart
 				AudioSource[] sound = this.m_expressions[(int)exp].sound;
 				if (sound != null && sound.Length > 0)
 				{
-					for (int i = 0; i < sound.Length; i++)
-					{
-						sound[i].pitch = this.m_pitch;
-					}
+				 for (int i = 0; i < sound.Length; i++)
+				 {
+				  if (sound[i])
+				  {
+				   sound[i].pitch = this.m_pitch;
+				  }
+				 }
 					if (this.m_currentSound)
 					{
 						this.m_currentSound.Stop();

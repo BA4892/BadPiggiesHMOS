@@ -430,7 +430,7 @@ public class ConstructionUI : WPFMonoBehaviour
 	private void Update()
 	{
 		this.m_useDragOffset = (Singleton<InputManager>.Instance.UsesTouchInput && !Singleton<BuildCustomizationLoader>.Instance.IsHDVersion);
-		this.m_allowDragPlacement = !Singleton<InputManager>.Instance.UsesTouchInput;
+		this.m_allowDragPlacement = true;
 
 		if (this.m_disableFunctionality)
 		{
@@ -951,7 +951,7 @@ public class ConstructionUI : WPFMonoBehaviour
 				Transform t = hitInfo.collider.transform;
 				while (t != null)
 				{
-					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
+					if (t.name == "InGameBuildMenu")
 						return true;
 					t = t.parent;
 				}
@@ -968,7 +968,7 @@ public class ConstructionUI : WPFMonoBehaviour
 				Transform t = col.transform;
 				while (t != null)
 				{
-					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
+					if (t.name == "InGameBuildMenu")
 						return true;
 					t = t.parent;
 				}
@@ -985,7 +985,7 @@ public class ConstructionUI : WPFMonoBehaviour
 				Transform t = col2D.transform;
 				while (t != null)
 				{
-					if (t.CompareTag("InGameBuildMenu") || t.name == "InGameBuildMenu")
+					if (t.name == "InGameBuildMenu")
 						return true;
 					t = t.parent;
 				}
@@ -1135,17 +1135,20 @@ public class ConstructionUI : WPFMonoBehaviour
 				{
 					if (this.m_draggingFromContraption || partDesc.useCount < partDesc.maxCount)
 					{
-						partDesc.useCount++;
-						EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
 						BasePart basePart5 = partDesc.part;
 						if (this.m_draggingFromContraption)
 						{
 							basePart5 = WPFMonoBehaviour.gameData.GetCustomPart(basePart5.m_partType, this.m_draggedElementCustomizationIndex);
 						}
 						BasePart basePart6 = this.SetPartAt(num4, num5, basePart5, true);
-						this.ContraptionPartChanged(num4, num5);
-						this.PlayPartPlacedSound();
-						EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(partDesc.part.m_partType, partDesc.part.m_partTier, basePart6.transform.position));
+						if (basePart6)
+						{
+							partDesc.useCount++;
+							EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
+							this.ContraptionPartChanged(num4, num5);
+							this.PlayPartPlacedSound();
+							EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(partDesc.part.m_partType, partDesc.part.m_partTier, basePart6.transform.position));
+						}
 					}
 					else
 					{
@@ -1168,7 +1171,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
 			bool isDragPlace = (this.m_allowDragPlacement && pointer.dragging) && (num6 != this.m_lastDragPlaceX || num7 != this.m_lastDragPlaceY);
-			if ((!basePart7 || ConstructionUI.OverlapEnabled) && (pointer.down || isDragPlace) && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
+			if ((!basePart7 || (ConstructionUI.OverlapEnabled && isDragPlace)) && (pointer.down || isDragPlace) && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
 			{
 				this.m_lastDragPlaceX = num6;
 				this.m_lastDragPlaceY = num7;
@@ -1278,13 +1281,16 @@ public class ConstructionUI : WPFMonoBehaviour
 	{
 		if (WPFMonoBehaviour.levelManager.CanPlacePartAtGridCell(coordX, coordY) && this.m_contraption.CanPlaceSpecificPartAt(coordX, coordY, partDesc.part))
 		{
-			partDesc.useCount++;
-			EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
 			BasePart basePart = this.SetPartAt(coordX, coordY, partDesc.part, true);
-			this.ContraptionPartChanged(coordX, coordY);
-			this.PlayPartPlacedSound();
-			EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(basePart.m_partType, basePart.m_partTier, basePart.transform.position));
-			return true;
+			if (basePart)
+			{
+				partDesc.useCount++;
+				EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
+				this.ContraptionPartChanged(coordX, coordY);
+				this.PlayPartPlacedSound();
+				EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(basePart.m_partType, basePart.m_partTier, basePart.transform.position));
+				return true;
+			}
 		}
 		return false;
 	}

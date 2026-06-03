@@ -149,7 +149,7 @@ public class InGameBuildMenu : WPFMonoBehaviour
 			this.superMagnetButton.SetAvailable(WPFMonoBehaviour.levelManager.SuperMagnetAllowed);
 			this.turboChargeButton.SetAvailable(WPFMonoBehaviour.levelManager.TurboChargeAllowed);
 			this.superBluePrintButton.SetAvailable(WPFMonoBehaviour.levelManager.SuperBluePrintsAllowed);
-			this.nightVisionButton.SetAvailable(WPFMonoBehaviour.levelManager.m_darkLevel);
+			this.nightVisionButton.SetAvailable(true);
 		}
 	}
 

@@ -77,11 +77,11 @@ public class VisibilityConditionManager : Singleton<VisibilityConditionManager>
 		bool lessCheats = Singleton<BuildCustomizationLoader>.Instance.LessCheats;
 		bool boughtFoD = GameProgress.GetSandboxUnlocked("S-F");
 		this.check[0] = (() => false);
-		this.check[1] = (() => this.m_levelManager != null && this.m_levelManager.ContraptionProto != null && this.m_levelManager.ContraptionProto.ValidateContraption() && this.m_levelManager.gameState != LevelManager.GameState.AutoBuilding && this.m_levelManager.gameState != LevelManager.GameState.SuperAutoBuilding && this.m_levelManager.gameState != LevelManager.GameState.ShowingUnlockedParts);
+		this.check[1] = (() => true);
 		this.check[2] = (() => this.m_levelManager != null && this.m_levelManager.ContraptionRunning != null && this.m_levelManager.ContraptionRunning.HasEngine && this.m_levelManager.ContraptionRunning.EnginePoweredPartTypeCount() > 1);
 		this.check[3] = (() => true);
 		this.check[4] = (() => this.m_levelManager != null && this.m_levelManager.gameState == LevelManager.GameState.PausedWhileRunning);
-		this.check[5] = (() => this.m_levelManager != null && this.m_levelManager.ContraptionProto.DynamicPartCount() > 0);
+		this.check[5] = (() => true);
 		this.check[6] = (() => false);
 		this.check[7] = (() => true);
 		this.check[8] = (() => this.m_levelManager.gameState == LevelManager.GameState.PausedWhileRunning);

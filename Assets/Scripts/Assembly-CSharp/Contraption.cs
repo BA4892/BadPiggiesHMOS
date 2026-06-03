@@ -506,50 +506,44 @@ public class Contraption : WPFMonoBehaviour
     {
         int coordX = part.m_coordX;
         int coordY = part.m_coordY;
+        int nx = coordX, ny = coordY;
         switch (direction)
         {
-            case BasePart.Direction.Right:
-                {
-                    BasePart part2 = this.FindPartAt(coordX + 1, coordY);
-                    return this.CanConnectTo(part, part2, direction);
-                }
-            case BasePart.Direction.Up:
-                {
-                    BasePart part2 = this.FindPartAt(coordX, coordY + 1);
-                    return this.CanConnectTo(part, part2, direction);
-                }
-            case BasePart.Direction.Left:
-                {
-                    BasePart part2 = this.FindPartAt(coordX - 1, coordY);
-                    return this.CanConnectTo(part, part2, direction);
-                }
-            case BasePart.Direction.Down:
-                {
-                    BasePart part2 = this.FindPartAt(coordX, coordY - 1);
-                    return this.CanConnectTo(part, part2, direction);
-                }
-            default:
-                return false;
+            case BasePart.Direction.Right: nx = coordX + 1; break;
+            case BasePart.Direction.Up: ny = coordY + 1; break;
+            case BasePart.Direction.Left: nx = coordX - 1; break;
+            case BasePart.Direction.Down: ny = coordY - 1; break;
+            default: return false;
         }
+        // Check all parts at the neighbor cell (top first, then buried)
+        foreach (BasePart neighbor in this.FindAllPartsAt(nx, ny))
+        {
+            if (this.CanConnectTo(part, neighbor, direction))
+                return true;
+        }
+        return false;
     }
 
     public BasePart GetPartAt(BasePart part, BasePart.Direction direction)
     {
         int coordX = part.m_coordX;
         int coordY = part.m_coordY;
+        int nx = coordX, ny = coordY;
         switch (direction)
         {
-            case BasePart.Direction.Right:
-                return this.FindPartAt(coordX + 1, coordY);
-            case BasePart.Direction.Up:
-                return this.FindPartAt(coordX, coordY + 1);
-            case BasePart.Direction.Left:
-                return this.FindPartAt(coordX - 1, coordY);
-            case BasePart.Direction.Down:
-                return this.FindPartAt(coordX, coordY - 1);
-            default:
-                return null;
+            case BasePart.Direction.Right:  nx = coordX + 1; break;
+            case BasePart.Direction.Up:     ny = coordY + 1; break;
+            case BasePart.Direction.Left:   nx = coordX - 1; break;
+            case BasePart.Direction.Down:   ny = coordY - 1; break;
+            default: return null;
         }
+        // Return the first connectable part at the neighbor cell (any layer)
+        foreach (BasePart neighbor in this.FindAllPartsAt(nx, ny))
+        {
+            if (this.CanConnectTo(part, neighbor, direction))
+                return neighbor;
+        }
+        return null;
     }
 
     public void StartContraption()
@@ -599,44 +593,43 @@ public class Contraption : WPFMonoBehaviour
             basePart2.EnsureRigidbody();
             if (basePart2.m_jointConnectionType != BasePart.JointConnectionType.None)
             {
-                BasePart basePart3 = this.FindPartAt(coordX + 1, coordY);
-                BasePart basePart4 = this.FindPartAt(coordX, coordY - 1);
-                if (basePart3 != null)
+                // Check ALL parts at neighbor cells (including buried chassis parts)
+                foreach (BasePart basePart3 in this.FindAllPartsAt(coordX + 1, coordY))
                 {
                     basePart3.contraption = this;
+                    if (this.CanConnectTo(basePart2, basePart3, BasePart.Direction.Right))
+                    {
+                        if (basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Right || basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.LeftAndRight)
+                        {
+                            this.AddCustomConnectionBetweenParts(basePart2, basePart3);
+                        }
+                        else if (basePart3.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Left || basePart3.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.LeftAndRight)
+                        {
+                            this.AddCustomConnectionBetweenParts(basePart3, basePart2);
+                        }
+                        else
+                        {
+                            this.AddFixedJoint(basePart2, basePart3);
+                        }
+                    }
                 }
-                if (basePart4 != null)
+                foreach (BasePart basePart4 in this.FindAllPartsAt(coordX, coordY - 1))
                 {
                     basePart4.contraption = this;
-                }
-                if (this.CanConnectTo(basePart2, basePart3, BasePart.Direction.Right))
-                {
-                    if (basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Right || basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.LeftAndRight)
+                    if (this.CanConnectTo(basePart2, basePart4, BasePart.Direction.Down))
                     {
-                        this.AddCustomConnectionBetweenParts(basePart2, basePart3);
-                    }
-                    else if (basePart3.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Left || basePart3.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.LeftAndRight)
-                    {
-                        this.AddCustomConnectionBetweenParts(basePart3, basePart2);
-                    }
-                    else
-                    {
-                        this.AddFixedJoint(basePart2, basePart3);
-                    }
-                }
-                if (this.CanConnectTo(basePart2, basePart4, BasePart.Direction.Down))
-                {
-                    if (basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Down || basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.UpAndDown)
-                    {
-                        this.AddCustomConnectionBetweenParts(basePart2, basePart4);
-                    }
-                    else if (basePart4.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Up || basePart4.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.UpAndDown)
-                    {
-                        this.AddCustomConnectionBetweenParts(basePart4, basePart2);
-                    }
-                    else
-                    {
-                        this.AddFixedJoint(basePart2, basePart4);
+                        if (basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Down || basePart2.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.UpAndDown)
+                        {
+                            this.AddCustomConnectionBetweenParts(basePart2, basePart4);
+                        }
+                        else if (basePart4.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.Up || basePart4.GetCustomJointConnectionDirection() == BasePart.JointConnectionDirection.UpAndDown)
+                        {
+                            this.AddCustomConnectionBetweenParts(basePart4, basePart2);
+                        }
+                        else
+                        {
+                            this.AddFixedJoint(basePart2, basePart4);
+                        }
                     }
                 }
                 if (basePart2.m_partType == BasePart.PartType.Rope)
@@ -781,6 +774,8 @@ public class Contraption : WPFMonoBehaviour
                 }
             }
         }
+        // Clone loses physics ignore state; re-establish it for overlapping cells
+        this.SetupOverlapCollisionIgnores();
         this.m_running = true;
     }
 
@@ -1489,6 +1484,92 @@ public class Contraption : WPFMonoBehaviour
         return result;
     }
 
+    /// <summary>
+    /// Recursively ignore all collisions between two GameObjects and their children.
+    /// Matches the pattern used in Frame.IgnoreCollisionRecursive.
+    /// </summary>
+    private static void IgnoreCollisionRecursive(GameObject objA, GameObject objB)
+    {
+        if (objA == null || objB == null)
+        {
+            return;
+        }
+        if (!objA.activeInHierarchy || !objB.activeInHierarchy)
+        {
+            return;
+        }
+        Collider colliderA = objA.GetComponent<Collider>();
+        Collider colliderB = objB.GetComponent<Collider>();
+        if (colliderA != null && colliderB != null)
+        {
+            Physics.IgnoreCollision(colliderA, colliderB);
+        }
+        for (int i = 0; i < objA.transform.childCount; i++)
+        {
+            IgnoreCollisionRecursive(objA.transform.GetChild(i).gameObject, objB);
+        }
+        for (int i = 0; i < objB.transform.childCount; i++)
+        {
+            IgnoreCollisionRecursive(objA, objB.transform.GetChild(i).gameObject);
+        }
+    }
+
+    /// <summary>
+    /// Set up Physics.IgnoreCollision between all parts sharing the same grid cell.
+    /// Called after editing and again in StartContraption (clone loses physics state).
+    /// </summary>
+    public void SetupOverlapCollisionIgnores()
+    {
+        // Group parts by grid coordinate
+        Dictionary<int, List<BasePart>> partsByCell = new Dictionary<int, List<BasePart>>();
+        foreach (BasePart part in this.m_parts)
+        {
+            if (part == null)
+            {
+                continue;
+            }
+            int key = part.m_coordX + (part.m_coordY << 16);
+            if (!partsByCell.TryGetValue(key, out List<BasePart> list))
+            {
+                list = new List<BasePart>();
+                partsByCell[key] = list;
+            }
+            list.Add(part);
+        }
+        // For cells with multiple parts (overlap), ignore collision between every pair
+        foreach (KeyValuePair<int, List<BasePart>> kvp in partsByCell)
+        {
+            List<BasePart> cellParts = kvp.Value;
+            if (cellParts.Count > 1)
+            {
+                for (int i = 0; i < cellParts.Count; i++)
+                {
+                    for (int j = i + 1; j < cellParts.Count; j++)
+                    {
+                        IgnoreCollisionRecursive(cellParts[i].gameObject, cellParts[j].gameObject);
+                    }
+                }
+            }
+        }
+    }
+
+    public IEnumerable<BasePart> FindAllPartsAt(int x, int y)
+    {
+        BasePart topPart = this.FindPartAt(x, y);
+        if (topPart != null)
+        {
+            yield return topPart;
+        }
+        int key = x + (y << 16);
+        if (this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
+        {
+            foreach (BasePart buriedPart in stack)
+            {
+                yield return buriedPart;
+            }
+        }
+    }
+
     public bool IsPartTypeAt(int x, int y, BasePart.PartType type, BasePart.GridRotation rotation)
     {
         int key = x + (y << 16);
@@ -1511,25 +1592,21 @@ public class Contraption : WPFMonoBehaviour
     public List<BasePart> FindNeighbours(int x, int y)
     {
         List<BasePart> list = new List<BasePart>();
-        BasePart basePart = this.FindPartAt(x - 1, y);
-        if (basePart != null)
+        foreach (BasePart basePart in this.FindAllPartsAt(x - 1, y))
         {
             list.Add(basePart);
         }
-        basePart = this.FindPartAt(x + 1, y);
-        if (basePart != null)
+        foreach (BasePart basePart2 in this.FindAllPartsAt(x + 1, y))
         {
-            list.Add(basePart);
+            list.Add(basePart2);
         }
-        basePart = this.FindPartAt(x, y - 1);
-        if (basePart != null)
+        foreach (BasePart basePart3 in this.FindAllPartsAt(x, y - 1))
         {
-            list.Add(basePart);
+            list.Add(basePart3);
         }
-        basePart = this.FindPartAt(x, y + 1);
-        if (basePart != null)
+        foreach (BasePart basePart4 in this.FindAllPartsAt(x, y + 1))
         {
-            list.Add(basePart);
+            list.Add(basePart4);
         }
         return list;
     }
@@ -1537,23 +1614,19 @@ public class Contraption : WPFMonoBehaviour
     public void RefreshNeighbours(int x, int y)
     {
         this.m_isValidationRequired = true;
-        BasePart basePart = this.FindPartAt(x - 1, y);
-        if (basePart != null)
+        foreach (BasePart basePart in this.FindAllPartsAt(x - 1, y))
         {
             basePart.OnChangeConnections();
         }
-        BasePart basePart2 = this.FindPartAt(x + 1, y);
-        if (basePart2 != null)
+        foreach (BasePart basePart2 in this.FindAllPartsAt(x + 1, y))
         {
             basePart2.OnChangeConnections();
         }
-        BasePart basePart3 = this.FindPartAt(x, y + 1);
-        if (basePart3 != null)
+        foreach (BasePart basePart3 in this.FindAllPartsAt(x, y + 1))
         {
             basePart3.OnChangeConnections();
         }
-        BasePart basePart4 = this.FindPartAt(x, y - 1);
-        if (basePart4 != null)
+        foreach (BasePart basePart4 in this.FindAllPartsAt(x, y - 1))
         {
             basePart4.OnChangeConnections();
         }
@@ -1565,23 +1638,19 @@ public class Contraption : WPFMonoBehaviour
 
     public void RefreshNeighboursVisual(int x, int y)
     {
-        BasePart basePart = this.FindPartAt(x - 1, y);
-        if (basePart != null)
+        foreach (BasePart basePart in this.FindAllPartsAt(x - 1, y))
         {
             basePart.ChangeVisualConnections();
         }
-        BasePart basePart2 = this.FindPartAt(x + 1, y);
-        if (basePart2 != null)
+        foreach (BasePart basePart2 in this.FindAllPartsAt(x + 1, y))
         {
             basePart2.ChangeVisualConnections();
         }
-        BasePart basePart3 = this.FindPartAt(x, y + 1);
-        if (basePart3 != null)
+        foreach (BasePart basePart3 in this.FindAllPartsAt(x, y + 1))
         {
             basePart3.ChangeVisualConnections();
         }
-        BasePart basePart4 = this.FindPartAt(x, y - 1);
-        if (basePart4 != null)
+        foreach (BasePart basePart4 in this.FindAllPartsAt(x, y - 1))
         {
             basePart4.ChangeVisualConnections();
         }
@@ -1599,28 +1668,42 @@ public class Contraption : WPFMonoBehaviour
     public BasePart SetPartAt(int x, int y, BasePart newPart, bool refreshNeighbours)
     {
         BasePart basePart = null;
+        BasePart overlappedPart = null;
         int key = x + (y << 16);
 
-        if (ConstructionUI.OverlapEnabled && this.m_partMap.TryGetValue(key, out BasePart existingPart))
+        if (ConstructionUI.OverlapEnabled && this.m_partMap.TryGetValue(key, out BasePart existingPart) && existingPart)
         {
-            // Move existing part to overlap stack, place new part on top
-            if (!this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack))
+            // If enclosure is possible, let normal logic handle it instead of overlap burying
+            if ((existingPart.CanEncloseParts() && newPart.CanBeEnclosed()) ||
+                (newPart.CanEncloseParts() && existingPart.CanBeEnclosed()))
             {
-                stack = new Stack<BasePart>();
-                this.m_overlapParts[key] = stack;
+                // Let normal placement proceed (skip overlap, use enclosure at line 1724+)
+                basePart = this.RemovePartsAt(x, y);
             }
-            // Push existing part to overlap stack
-            stack.Push(existingPart);
-            this.m_partMap.Remove(key);
-            // Remove old part from m_partMap+m_parts (but keep game object)
-            this.SetPartPos(x, y, null);
-            this.m_parts.Remove(existingPart);
-            // Offset Z position so buried parts render behind top part
-            float overlapDepth = (float)stack.Count * 0.002f;
-            Vector3 pos = existingPart.transform.localPosition;
-            existingPart.transform.localPosition = new Vector3(pos.x, pos.y, pos.z - overlapDepth);
-            this.m_parts.Add(existingPart);
-            basePart = null;
+            else
+            {
+                // Move existing part to overlap stack, place new part on top
+                if (!this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack))
+                {
+                    stack = new Stack<BasePart>();
+                    this.m_overlapParts[key] = stack;
+                }
+                // Push existing part to overlap stack
+                stack.Push(existingPart);
+                this.m_partMap.Remove(key);
+                // Remove old part from m_partMap+m_parts (but keep game object)
+                this.SetPartPos(x, y, null);
+                this.m_parts.Remove(existingPart);
+                // Offset Z position so buried parts render behind top part
+                float overlapDepth = (float)stack.Count * 0.002f;
+                Vector3 pos = existingPart.transform.localPosition;
+                existingPart.transform.localPosition = new Vector3(pos.x, pos.y, pos.z - overlapDepth);
+                this.m_parts.Add(existingPart);
+                overlappedPart = existingPart;
+                basePart = null;
+                // Ignore collision between new top part and all buried parts in this cell
+                this.SetupOverlapCollisionIgnores();
+            }
         }
         else
         {
@@ -1691,6 +1774,10 @@ public class Contraption : WPFMonoBehaviour
         }
         if (refreshNeighbours)
         {
+            if (overlappedPart != null)
+            {
+                overlappedPart.OnChangeConnections();
+            }
             newPart.OnChangeConnections();
             this.RefreshNeighbours(x, y);
         }
@@ -1739,13 +1826,16 @@ public class Contraption : WPFMonoBehaviour
         this.RefreshNeighbours(x, y);
         if (this.m_overlapParts.TryGetValue(key, out Stack<BasePart> stack) && stack.Count > 0)
         {
-            BasePart promoted = stack.Pop();
-            if (stack.Count == 0)
-            {
-                this.m_overlapParts.Remove(key);
-            }
-            this.SetPartPos(x, y, promoted);
-            basePart = promoted;
+         BasePart promoted = stack.Pop();
+         if (stack.Count == 0)
+         {
+          this.m_overlapParts.Remove(key);
+         }
+         this.SetPartPos(x, y, promoted);
+         promoted.OnChangeConnections();
+         this.RefreshNeighbours(x, y);
+         // Re-ensure collision ignores between promoted part and any remaining buried parts
+         this.SetupOverlapCollisionIgnores();
         }
         return basePart;
     }
@@ -1771,13 +1861,16 @@ public class Contraption : WPFMonoBehaviour
         {
             if (!basePart.m_static)
             {
-                UnityEngine.Object.Destroy(basePart.gameObject);
                 list.Add(basePart);
             }
         }
         foreach (BasePart basePart2 in list)
         {
             this.RemovePartAt(basePart2.m_coordX, basePart2.m_coordY);
+        }
+        foreach (BasePart basePart3 in list)
+        {
+            UnityEngine.Object.Destroy(basePart3.gameObject);
         }
     }
 

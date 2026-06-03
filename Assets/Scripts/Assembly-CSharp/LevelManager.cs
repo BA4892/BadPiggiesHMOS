@@ -411,7 +411,7 @@ public sealed class LevelManager : WPFMonoBehaviour
     {
         get
         {
-            return this.m_SuperGlueAllowed || this.CurrentGameMode is CakeRaceMode;
+            return true;
         }
     }
 
@@ -419,7 +419,7 @@ public sealed class LevelManager : WPFMonoBehaviour
     {
         get
         {
-            return this.m_SuperMagnetAllowed || this.CurrentGameMode is CakeRaceMode;
+            return true;
         }
     }
 
@@ -427,7 +427,7 @@ public sealed class LevelManager : WPFMonoBehaviour
     {
         get
         {
-            return this.m_TurboChargeAllowed || this.CurrentGameMode is CakeRaceMode;
+            return true;
         }
     }
 
@@ -435,7 +435,7 @@ public sealed class LevelManager : WPFMonoBehaviour
     {
         get
         {
-            return (Singleton<GameManager>.Instance.CurrentEpisodeIndex != 0 || Singleton<GameManager>.Instance.CurrentLevel != 0) && Singleton<GameManager>.Instance.CurrentEpisodeIndex != -1 && !this.m_sandbox && !(this.CurrentGameMode is CakeRaceMode);
+            return true;
         }
     }
 
