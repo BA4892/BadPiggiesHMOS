@@ -361,20 +361,23 @@ public class IngameCamera : WPFMonoBehaviour
 	{
 		if (ConstructionUI.FreeGridEnabled)
 		{
-			// 自由建造模式：仅允许缩放，同时网格中心跟随自由相机视角的中心
+			// 自由建造模式：仅允许缩放，同时网格视觉图案中心跟随自由相机视角的中心
 			float zoomDelta2 = this.GetZoomDelta();
 			currentFOV += zoomDelta2;
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
-			// 将建造网格（ConstructionUI）和零件容器（ContraptionProto）移动到相机中心，四舍五入到整数
-			if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
+			// 仅移动网格视觉图案（Grid 子对象），不改变 ConstructionUI / ContraptionProto 位置
+			// 这样已放置的零件不会移动，但网格绘制中心跟随相机视角
+			if (WPFMonoBehaviour.levelManager?.ConstructionUI != null)
 			{
-				Vector3 gridPos = new Vector3(Mathf.Round(currentPos.x), Mathf.Round(currentPos.y), WPFMonoBehaviour.levelManager.ConstructionUI.transform.position.z);
-				WPFMonoBehaviour.levelManager.ConstructionUI.transform.position = gridPos;
-				if (WPFMonoBehaviour.levelManager.ContraptionProto != null)
+				Transform gridParent = WPFMonoBehaviour.levelManager.ConstructionUI.transform.Find("Grid");
+				if (gridParent != null)
 				{
-					WPFMonoBehaviour.levelManager.ContraptionProto.transform.position = gridPos;
+					Vector3 cameraCenter = new Vector3(Mathf.Round(currentPos.x), Mathf.Round(currentPos.y), 0f);
+					Vector3 fixedOrigin = WPFMonoBehaviour.levelManager.ConstructionUI.transform.position;
+					Vector3 offset = cameraCenter - fixedOrigin;
+					gridParent.localPosition = new Vector3(offset.x, offset.y, 0f);
 				}
 			}
 			return;
