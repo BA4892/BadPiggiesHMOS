@@ -72,7 +72,10 @@ public class SpriteAnimation : MonoBehaviour
 		this.m_nextAnimation = null;
 		this.m_timer = 0f;
 		this.m_frame = 0;
-		this.m_meshFilter.sharedMesh = this.m_currentAnimation.frames[this.m_frame].mesh;
+		if (this.m_currentAnimation != null && this.m_currentAnimation.frames != null && this.m_currentAnimation.frames.Count > 0)
+		{
+			this.m_meshFilter.sharedMesh = this.m_currentAnimation.frames[this.m_frame].mesh;
+		}
 		for (int i = 0; i < this.m_childAnimations.Count; i++)
 		{
 			this.m_childAnimations[i].PlayImmediately(animation.name);
@@ -138,9 +141,18 @@ public class SpriteAnimation : MonoBehaviour
 
 	private void Update()
 	{
-		if (this.m_currentAnimation != null)
-		{
-			this.m_timer += Time.deltaTime;
+	 if (this.m_currentAnimation != null)
+	 {
+	  // 保护：安全动画帧数或 m_frame 越界
+	  if (this.m_currentAnimation.frames == null || this.m_currentAnimation.frames.Count == 0)
+	  {
+	   return;
+	  }
+	  if (this.m_frame < 0 || this.m_frame >= this.m_currentAnimation.frames.Count)
+	  {
+	   this.m_frame = 0;
+	  }
+	  this.m_timer += Time.deltaTime;
 			if (this.m_timer >= this.m_currentAnimation.frames[this.m_frame].endTime)
 			{
 				if (this.m_frame >= this.m_currentAnimation.frames.Count - 1)
