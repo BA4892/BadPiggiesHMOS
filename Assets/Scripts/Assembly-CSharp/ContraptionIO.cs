@@ -100,14 +100,14 @@ public class ContraptionIO : WPFMonoBehaviour
 		float bw = panelW - 20f;
 		float bh = 40f;
 
-		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "💾  保存载具"))
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "保存载具"))
 		{
 			this.m_fileName = "contraption_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
 			this.m_panelMode = PanelMode.Save;
 		}
 		cy += bh + 10f;
 
-		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "📂  载入载具"))
+		if (GUI.Button(new Rect(px + 10f, cy, bw, bh), "载入载具"))
 		{
 			RefreshFileList();
 			this.m_panelMode = PanelMode.Load;
@@ -126,7 +126,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		float bw = panelW - 20f;
 		float bh = 40f;
 
-		if (GUI.Button(new Rect(px + 10f, py + 30f, 60f, 30f), "← 返回"))
+		if (GUI.Button(new Rect(px + 10f, py + 30f, 60f, 30f), "返回"))
 		{
 			this.m_panelMode = PanelMode.Main;
 			return;
@@ -158,7 +158,7 @@ public class ContraptionIO : WPFMonoBehaviour
 	{
 		float bw = panelW - 20f;
 
-		if (GUI.Button(new Rect(px + 10f, py + 30f, 60f, 30f), "← 返回"))
+		if (GUI.Button(new Rect(px + 10f, py + 30f, 60f, 30f), "返回"))
 		{
 			this.m_panelMode = PanelMode.Main;
 			return;
