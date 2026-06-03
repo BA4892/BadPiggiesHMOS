@@ -32,8 +32,8 @@ public class IngameCamera : WPFMonoBehaviour
 		this.m_camera = base.GetComponent<Camera>();
 		this.m_camera.orthographic = true;
 		this.m_cameraLimits = WPFMonoBehaviour.levelManager.CurrentCameraLimits;
-		this.m_cameraMaxZoom = Mathf.Min(Mathf.Min(this.m_cameraLimits.size.x, this.m_cameraLimits.size.y) / 2f, 20f);
-		this.m_cameraMinZoom = 7f;
+		this.m_cameraMaxZoom = Mathf.Min(Mathf.Min(this.m_cameraLimits.size.x, this.m_cameraLimits.size.y) / 2f, 60f);
+		this.m_cameraMinZoom = 2.5f;
 		if (Singleton<BuildCustomizationLoader>.Instance.IsHDVersion)
 		{
 			if (ScreenPlacement.IsAspectRatioNarrowerThan(3f, 2f))
@@ -658,7 +658,7 @@ public class IngameCamera : WPFMonoBehaviour
 		{
 			float num = currentFOV;
 			currentFOV += zoomDelta;
-			float min = (!this.m_transitionToPreviewActive) ? 9f : this.m_cameraBuildZoom;
+			float min = (!this.m_transitionToPreviewActive) ? this.m_cameraMinZoom : this.m_cameraBuildZoom;
 			currentFOV = Mathf.Clamp(currentFOV, min, this.m_cameraMaxZoom);
 			float num2 = currentFOV - num;
 			if (num2 < 0f)
