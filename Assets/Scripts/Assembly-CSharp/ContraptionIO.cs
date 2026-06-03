@@ -303,6 +303,9 @@ public class ContraptionIO : WPFMonoBehaviour
 		{
 			dataset.AddPart(part.m_coordX, part.m_coordY, (int)part.m_partType, part.customPartIndex, part.m_gridRotation, part.m_flipped);
 		}
+		dataset.freeGridEnabled = ConstructionUI.FreeGridEnabled;
+		dataset.overlapEnabled = ConstructionUI.OverlapEnabled;
+		dataset.infinitePartsEnabled = ConstructionUI.InfinitePartsEnabled;
 
 		string dir = Application.persistentDataPath + "/contraption_exports";
 		Directory.CreateDirectory(dir);
@@ -339,6 +342,19 @@ public class ContraptionIO : WPFMonoBehaviour
 		}
 
 		WPFMonoBehaviour.levelManager.ConstructionUI.ClearContraption();
+
+		if (loaded.freeGridEnabled)
+		{
+			ConstructionUI.SetFreeBuild(true);
+		}
+		if (loaded.infinitePartsEnabled)
+		{
+			ConstructionUI.SetInfiniteParts(true);
+		}
+		if (loaded.overlapEnabled)
+		{
+			ConstructionUI.OverlapEnabled = true;
+		}
 
 		foreach (ContraptionDataset.ContraptionDatasetUnit unit in loaded.ContraptionDatasetList)
 		{

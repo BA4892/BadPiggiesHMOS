@@ -28,6 +28,15 @@ public class ContraptionDataset
 	[XmlArrayItem("ContraptionDatasetUnit")]
 	protected List<ContraptionDatasetUnit> m_contraptionDataSet = new List<ContraptionDatasetUnit>();
 
+	[XmlAttribute("freeGridEnabled")]
+	public bool freeGridEnabled;
+
+	[XmlAttribute("overlapEnabled")]
+	public bool overlapEnabled;
+
+	[XmlAttribute("infinitePartsEnabled")]
+	public bool infinitePartsEnabled;
+
 	public class ContraptionDatasetUnit
 	{
 		[XmlAttribute("x")]
