@@ -8,6 +8,8 @@ public class ConstructionUI : WPFMonoBehaviour
 
  public static bool FreeGridEnabled { get; set; } = false;
 
+ public static bool OverlapEnabled { get; set; } = false;
+
  private HashSet<BasePart.PartType> m_addedPartTypes = new HashSet<BasePart.PartType>();
  private Transform m_cellGridParent;
  private HashSet<int> m_extraCellKeys = new HashSet<int>();
@@ -1056,7 +1058,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num6 = Mathf.RoundToInt(vector6.x);
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
-			if (!basePart7 && (pointer.down || (this.m_allowDragPlacement && pointer.dragging)) && partDesc2.useCount < partDesc2.maxCount)
+			if ((!basePart7 || ConstructionUI.OverlapEnabled) && (pointer.down || (this.m_allowDragPlacement && pointer.dragging)) && partDesc2.useCount < partDesc2.maxCount)
 			{
 				bool flag2 = this.TryPlacePartAtGridCell(num6, num7, partDesc2);
 				if (flag2)

@@ -50,6 +50,12 @@ public class ContraptionIO : WPFMonoBehaviour
 			{
 				ConstructionUI.SetFreeBuild(!ConstructionUI.FreeGridEnabled);
 			}
+			float overlapToggleW = 140f;
+			string overlapLabel = ConstructionUI.OverlapEnabled ? "重叠建造开启" : "重叠建造关闭";
+			if (GUI.Button(new Rect(Screen.width - overlapToggleW - margin, cy + (btnSize + margin) * 3f, overlapToggleW, btnSize), overlapLabel))
+			{
+				ConstructionUI.OverlapEnabled = !ConstructionUI.OverlapEnabled;
+			}
 		}
 		else
 		{

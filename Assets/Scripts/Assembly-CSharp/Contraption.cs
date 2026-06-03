@@ -1884,6 +1884,11 @@ public class Contraption : WPFMonoBehaviour
 
     public bool CanPlaceSpecificPartAt(int coordX, int coordY, BasePart newPart)
     {
+        if (ConstructionUI.OverlapEnabled)
+        {
+            BasePart existingPart = this.FindPartAt(coordX, coordY);
+            return !existingPart || !existingPart.m_static || existingPart.CanEncloseParts();
+        }
         BasePart basePart = this.FindPartAt(coordX, coordY);
         if (basePart && basePart.enclosedPart)
         {
