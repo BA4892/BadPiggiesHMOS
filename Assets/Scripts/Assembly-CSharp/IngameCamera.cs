@@ -255,8 +255,14 @@ public class IngameCamera : WPFMonoBehaviour
 			  if (this.m_state != IngameCamera.CameraState.Building)
 			  {
 			   this.StopTransitionToPreview();
-			   // 自由建造模式下退出预览不还原视角，保留自由相机位置
-			   if (!ConstructionUI.FreeGridEnabled && this.m_savedBuildCameraPosition != Vector3.zero)
+			   // 自由建造模式下退出预览：直接更新保存位置，不还原视角
+			   if (ConstructionUI.FreeGridEnabled && this.m_state == IngameCamera.CameraState.Preview)
+			   {
+			    m_savedFreeBuildPosition = this.currentPos;
+			    m_hasSavedFreeBuildPosition = true;
+			    this.panPosition = Vector3.zero;
+			   }
+			   else if (!ConstructionUI.FreeGridEnabled && this.m_savedBuildCameraPosition != Vector3.zero)
 			   {
 			    this.panPosition = this.m_savedBuildCameraPosition - (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position;
 			    this.currentPos = this.m_savedBuildCameraPosition;
@@ -410,16 +416,13 @@ public class IngameCamera : WPFMonoBehaviour
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
-			// 仅移动网格视觉图案（Grid 子对象），不改变 ConstructionUI / ContraptionProto 位置
+			// 确保网格图案与实际网格对齐（无偏移）
 			if (WPFMonoBehaviour.levelManager?.ConstructionUI != null)
 			{
 				Transform gridParent = WPFMonoBehaviour.levelManager.ConstructionUI.transform.Find("Grid");
-				if (gridParent != null)
+				if (gridParent != null && gridParent.localPosition != Vector3.zero)
 				{
-					Vector3 cameraCenter = new Vector3(Mathf.Round(currentPos.x), Mathf.Round(currentPos.y), 0f);
-					Vector3 fixedOrigin = WPFMonoBehaviour.levelManager.ConstructionUI.transform.position;
-					Vector3 offset = cameraCenter - fixedOrigin;
-					gridParent.localPosition = new Vector3(offset.x, offset.y, 0f);
+					gridParent.localPosition = Vector3.zero;
 				}
 			}
 			return;
