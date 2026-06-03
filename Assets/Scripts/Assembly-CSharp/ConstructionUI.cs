@@ -469,9 +469,13 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
-		// ClearButton 放在暂停按钮右侧
-		this.clearButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + 75f, pauseBtn.localPosition.y, this.clearButton.transform.localPosition.z);
-		this.playButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + 165f, pauseBtn.localPosition.y, this.playButton.transform.localPosition.z);
+		// 参考自由视角按钮(PreviewButtonRegular)和帮助按钮(HintButton)的排版：
+		// 顶栏 Y=8，PauseButton(x=-11.2) | ClearButton | PlayButton | PreviewButton(x=11.35)
+		float rowY = pauseBtn.localPosition.y;
+		float gap = 3f;
+		float btnW = 3.5f;
+		this.clearButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + btnW + gap, rowY, this.clearButton.transform.localPosition.z);
+		this.playButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + (btnW + gap) * 2f, rowY, this.playButton.transform.localPosition.z);
 		// 调试输出
 		Debug.Log(string.Concat(new object[]
 		{
