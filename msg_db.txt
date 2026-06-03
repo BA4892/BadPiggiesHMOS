@@ -1,0 +1,10 @@
+fix: DraggableButton 点击仅选中，拖拽时才启动拖拽
+
+- OnInput(Press): 不再立即设置 dragging=true 和调用 StartDrag，
+  仅调用 Select（选中零件）
+- OnInput(Release): 确保释放拖拽图标
+- Update: 新增移动检测 — 按下后指针移动 (pointer.dragging)
+  才启动拖拽，调用 StartDrag 并显示拖拽图标
+- 恢复 m_allowDragPlacement = true（快速放置现在可以安全工作）
+
+Co-Authored-By: AtomCode (deepseek-v4-flash) <noreply@atomgit.com>

@@ -214,44 +214,58 @@ public class DraggableButton : Widget
 
 	protected override void OnInput(InputEvent input)
 	{
-		AudioManager instance = Singleton<AudioManager>.Instance;
-		if (input.type == InputEvent.EventType.Press)
-		{
-			this.down = true;
-			this.dragging = true;
-			if (this.dragIcon)
-			{
-				this.dragIcon.SetActive(true);
-			}
-			if (this.m_listener != null)
-			{
-				this.m_listener.StartDrag(this, this.dragObject);
-			}
-			this.selectedVisual.GetComponent<Renderer>().enabled = true;
-			base.GetComponent<Renderer>().enabled = false;
-			if (this.m_listener != null)
-			{
-				this.m_listener.Select(this, this.dragObject);
-			}
-		}
-		else if (input.type == InputEvent.EventType.Release)
-		{
-			this.down = false;
-			base.Activate();
-			instance.Play2dEffect(Singleton<GuiManager>.Instance.DefaultButtonAudio);
-		}
-		else if (input.type == InputEvent.EventType.MouseEnter)
-		{
-			this.down = true;
-		}
-		else if (input.type == InputEvent.EventType.MouseLeave)
-		{
-			this.down = false;
-		}
+	 AudioManager instance = Singleton<AudioManager>.Instance;
+	 if (input.type == InputEvent.EventType.Press)
+	 {
+	  this.down = true;
+	  this.dragging = false;
+	  if (this.m_listener != null)
+	  {
+	   this.m_listener.Select(this, this.dragObject);
+	  }
+	  this.selectedVisual.GetComponent<Renderer>().enabled = true;
+	  base.GetComponent<Renderer>().enabled = false;
+	 }
+	 else if (input.type == InputEvent.EventType.Release)
+	 {
+	  this.down = false;
+	  this.dragging = false;
+	  if (this.dragIcon)
+	  {
+	   this.dragIcon.SetActive(false);
+	   this.dragIcon.transform.localPosition = Vector3.zero;
+	  }
+	  base.Activate();
+	  instance.Play2dEffect(Singleton<GuiManager>.Instance.DefaultButtonAudio);
+	 }
+	 else if (input.type == InputEvent.EventType.MouseEnter)
+	 {
+	  this.down = true;
+	 }
+	 else if (input.type == InputEvent.EventType.MouseLeave)
+	 {
+	  this.down = false;
+	 }
 	}
 
 	private void Update()
 	{
+		if (this.down && !this.dragging)
+		{
+			GuiManager.Pointer pointer = GuiManager.GetPointer();
+			if (pointer.dragging)
+			{
+				this.dragging = true;
+				if (this.dragIcon)
+				{
+					this.dragIcon.SetActive(true);
+				}
+				if (this.m_listener != null)
+				{
+					this.m_listener.StartDrag(this, this.dragObject);
+				}
+			}
+		}
 		if (this.dragging)
 		{
 			GuiManager.Pointer pointer = GuiManager.GetPointer();
