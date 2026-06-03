@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Xml.Serialization;
 using UnityEngine;
 
 public class CheatsUtility : WPFMonoBehaviour
@@ -121,6 +123,95 @@ public class CheatsUtility : WPFMonoBehaviour
 			if (Singleton<DailyChallenge>.IsInstantiated() && Singleton<DailyChallenge>.Instance.Initialized)
 			{
 				Singleton<DailyChallenge>.Instance.ForceNewChallenge();
+			}
+		});
+		this.DrawButton("导出载具", delegate
+		{
+			if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.gameState == LevelManager.GameState.Building)
+			{
+				Contraption contraption = WPFMonoBehaviour.levelManager.ContraptionProto;
+				ContraptionDataset dataset = new ContraptionDataset();
+				foreach (BasePart part in contraption.Parts)
+				{
+					dataset.AddPart(part.m_coordX, part.m_coordY, (int)part.m_partType, part.customPartIndex, part.m_gridRotation, part.m_flipped);
+				}
+				string dir = Application.persistentDataPath + "/contraption_exports";
+				Directory.CreateDirectory(dir);
+				string path = dir + "/" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + ".xml";
+				XmlSerializer xs = new XmlSerializer(typeof(ContraptionDataset));
+				using (StreamWriter sw = new StreamWriter(path))
+				{
+					xs.Serialize(sw, dataset);
+				}
+				Debug.Log("载具已导出到: " + path);
+			}
+			else
+			{
+				Debug.LogWarning("请在编辑模式下使用此功能");
+			}
+		});
+		this.DrawButton("导入载具", delegate
+		{
+			string dir = Application.persistentDataPath + "/contraption_exports";
+			if (!Directory.Exists(dir))
+			{
+				Debug.LogWarning("没有找到保存的载具文件");
+				return;
+			}
+			string[] files = Directory.GetFiles(dir, "*.xml");
+			if (this.m_importFileIndex >= files.Length)
+			{
+				this.m_importFileIndex = 0;
+			}
+			if (files.Length == 0)
+			{
+				Debug.LogWarning("没有找到保存的载具文件");
+				return;
+			}
+			if (files.Length == 1)
+			{
+				this.m_importFileIndex = 0;
+			}
+			string selected = files[this.m_importFileIndex];
+			if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.gameState == LevelManager.GameState.Building)
+			{
+				XmlSerializer xs = new XmlSerializer(typeof(ContraptionDataset));
+				ContraptionDataset loaded;
+				using (StreamReader sr = new StreamReader(selected))
+				{
+					loaded = (xs.Deserialize(sr) as ContraptionDataset);
+				}
+				if (loaded != null && loaded.ContraptionDatasetList.Count > 0)
+				{
+					WPFMonoBehaviour.levelManager.ConstructionUI.ClearContraption();
+					foreach (ContraptionDataset.ContraptionDatasetUnit unit in loaded.ContraptionDatasetList)
+					{
+						BasePart.PartType pt = (BasePart.PartType)unit.partType;
+						ConstructionUI.PartDesc pd = WPFMonoBehaviour.levelManager.ConstructionUI.FindPartDesc(pt);
+						if (pd != null)
+						{
+							ConstructionUI ui = WPFMonoBehaviour.levelManager.ConstructionUI;
+							BasePart placed = ui.SetPartAt(unit.x, unit.y, pd.part, true);
+							if (placed != null)
+							{
+								placed.SetRotation(unit.rot);
+								if (unit.flipped != placed.m_flipped)
+								{
+									placed.Flip();
+								}
+								if (unit.customPartIndex > 0)
+								{
+									placed.customPartIndex = unit.customPartIndex;
+								}
+							}
+						}
+					}
+					Debug.Log("已导入: " + Path.GetFileName(selected));
+				}
+			}
+			else
+			{
+				Debug.LogWarning("请在编辑模式下使用此功能");
 			}
 		});
 		this.DrawButton("全部关卡1星", delegate
@@ -792,6 +883,8 @@ public class CheatsUtility : WPFMonoBehaviour
 	private bool skinInitialized;
 
 	private Vector2 scrollbarPosition = Vector2.zero;
+
+	private int m_importFileIndex;
 
 	private int rowItems = 3;
 
