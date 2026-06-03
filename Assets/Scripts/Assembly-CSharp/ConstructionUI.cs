@@ -476,14 +476,6 @@ public class ConstructionUI : WPFMonoBehaviour
 		float btnW = 3.5f;
 		this.clearButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + btnW + gap, rowY, this.clearButton.transform.localPosition.z);
 		this.playButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + (btnW + gap) * 2f, rowY, this.playButton.transform.localPosition.z);
-		// 调试输出
-		Debug.Log(string.Concat(new object[]
-		{
-			"SetButtonPositions: 屏幕=", Screen.width, "x", Screen.height,
-			" pauseLocal=", pauseBtn.localPosition,
-			" clearLocal=", this.clearButton.transform.localPosition,
-			" playLocal=", this.playButton.transform.localPosition
-		}));
 		// 拖拽逻辑：鼠标拖动按钮时跟随并输出位置
 		this.DragButton(this.clearButton, "ClearButton");
 		this.DragButton(this.playButton, "PlayButton");
