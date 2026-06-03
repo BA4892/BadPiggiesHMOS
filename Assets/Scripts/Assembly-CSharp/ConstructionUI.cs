@@ -6,6 +6,8 @@ public class ConstructionUI : WPFMonoBehaviour
 {
  public static bool InfinitePartsEnabled { get; set; } = true;
 
+ private HashSet<BasePart.PartType> m_addedPartTypes = new HashSet<BasePart.PartType>();
+
  public static void SetInfiniteParts(bool enabled)
  {
   InfinitePartsEnabled = enabled;
@@ -15,6 +17,10 @@ public class ConstructionUI : WPFMonoBehaviour
    if (enabled)
    {
     constructionUI.AddMissingParts();
+   }
+   else
+   {
+    constructionUI.RemoveExtraParts();
    }
    foreach (ConstructionUI.PartDesc partDesc in constructionUI.PartDescriptors)
    {
@@ -50,8 +56,19 @@ public class ConstructionUI : WPFMonoBehaviour
     partDesc.customPartIndex = 0;
     partDesc.tex = null;
     this.m_partDescs.Add(partDesc);
+    this.m_addedPartTypes.Add(basePart.m_partType);
    }
   }
+  if (this.partSelector != null)
+  {
+   this.partSelector.SetParts(this.m_partDescs);
+  }
+ }
+
+ private void RemoveExtraParts()
+ {
+  this.m_partDescs.RemoveAll(partDesc => this.m_addedPartTypes.Contains(partDesc.part.m_partType));
+  this.m_addedPartTypes.Clear();
   if (this.partSelector != null)
   {
    this.partSelector.SetParts(this.m_partDescs);
