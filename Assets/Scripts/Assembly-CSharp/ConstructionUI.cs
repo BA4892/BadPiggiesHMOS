@@ -472,10 +472,10 @@ public class ConstructionUI : WPFMonoBehaviour
 		// 参考自由视角按钮(PreviewButtonRegular)和帮助按钮(HintButton)的排版：
 		// 顶栏 Y=8，PauseButton(x=-11.2) | ClearButton | PlayButton | PreviewButton(x=11.35)
 		float rowY = pauseBtn.localPosition.y;
-		float gap = 3f;
-		float btnW = 3.5f;
-		this.clearButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + btnW + gap, rowY, this.clearButton.transform.localPosition.z);
-		this.playButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x + (btnW + gap) * 2f, rowY, this.playButton.transform.localPosition.z);
+		float gap = 0.5f;
+		float btnW = 3f;
+		this.clearButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x, rowY - (btnW + gap) * 2, this.clearButton.transform.localPosition.z);
+		this.playButton.transform.localPosition = new Vector3(pauseBtn.localPosition.x, rowY - btnW - gap, this.playButton.transform.localPosition.z);
 	}
 
 	public void RefreshButtons()
