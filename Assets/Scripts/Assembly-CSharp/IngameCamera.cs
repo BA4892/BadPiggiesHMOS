@@ -361,12 +361,18 @@ public class IngameCamera : WPFMonoBehaviour
 	{
 		if (ConstructionUI.FreeGridEnabled)
 		{
-			// 自由建造模式下仅允许缩放，不允许拖动视角
+			// 自由建造模式：仅允许缩放，同时网格中心跟随自由相机视角的中心
 			float zoomDelta2 = this.GetZoomDelta();
 			currentFOV += zoomDelta2;
 			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
+			// 将建造网格（ConstructionUI）移动到相机中心，四舍五入到整数
+			if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
+			{
+				Vector3 gridPos = new Vector3(Mathf.Round(currentPos.x), Mathf.Round(currentPos.y), WPFMonoBehaviour.levelManager.ConstructionUI.transform.position.z);
+				WPFMonoBehaviour.levelManager.ConstructionUI.transform.position = gridPos;
+			}
 			return;
 		}
 		Vector3 target = (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position + this.panPosition;
