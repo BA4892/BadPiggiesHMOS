@@ -463,44 +463,19 @@ public class ConstructionUI : WPFMonoBehaviour
 			return;
 		}
 		Transform buildMenuTransform = this.playButton.transform.parent;
-		Camera hudCam = WPFMonoBehaviour.hudCamera.GetComponent<Camera>();
-		if (hudCam == null)
+		// 以暂停按钮位置为基准
+		Transform pauseBtn = buildMenuTransform.Find("PauseButton");
+		if (pauseBtn == null)
 		{
 			return;
 		}
-		// 计算屏幕左上角在 HUD 世界空间的坐标
-		float marginX = 20f;
-		float marginY = 20f;
-		Vector3 topLeftWorld = hudCam.ScreenToWorldPoint(new Vector3(marginX, (float)Screen.height - marginY, 0f));
-		topLeftWorld.z = this.playButton.transform.position.z;
-		// 依次查找暂停按钮和蓝图按钮，跳过它们所占宽度
-		float offsetX = 0f;
-		Transform pauseBtn = buildMenuTransform.Find("PauseButton");
-		if (pauseBtn != null)
-		{
-			Renderer pauseRend = pauseBtn.GetComponent<Renderer>();
-			if (pauseRend != null)
-			{
-				offsetX += pauseRend.bounds.size.x + 5f;
-			}
-			else
-			{
-				offsetX += 50f;
-			}
-		}
-		// 跳过蓝图按钮宽度
+		// 跳过蓝图按钮（如果有）占据的宽度
+		float blueprintWidth = 0f;
 		Transform blueprintBtn = buildMenuTransform.Find("autoBuildButton");
 		if (blueprintBtn != null && blueprintBtn.gameObject.activeInHierarchy)
 		{
 			Renderer bpRend = blueprintBtn.GetComponent<Renderer>();
-			if (bpRend != null)
-			{
-				offsetX += bpRend.bounds.size.x + 5f;
-			}
-			else
-			{
-				offsetX += 50f;
-			}
+			blueprintWidth = ((bpRend != null) ? bpRend.bounds.size.x : 50f) + 5f;
 		}
 		else
 		{
@@ -508,20 +483,15 @@ public class ConstructionUI : WPFMonoBehaviour
 			if (superBpBtn != null && superBpBtn.gameObject.activeInHierarchy)
 			{
 				Renderer sbRend = superBpBtn.GetComponent<Renderer>();
-				if (sbRend != null)
-				{
-					offsetX += sbRend.bounds.size.x + 5f;
-				}
-				else
-				{
-					offsetX += 50f;
-				}
+				blueprintWidth = ((sbRend != null) ? sbRend.bounds.size.x : 50f) + 5f;
 			}
 		}
-		// 放置顺序：PauseButton | Blueprint | ClearButton | PlayButton
-		Vector3 clearPos = new Vector3(topLeftWorld.x + offsetX, topLeftWorld.y, this.clearButton.transform.position.z);
+		// 摆放顺序：PauseButton | Blueprint(可选) | ClearButton | PlayButton
+		float pitch = 12f;
+		Vector3 basePos = pauseBtn.position;
+		Vector3 clearPos = new Vector3(basePos.x + blueprintWidth + pitch, basePos.y, this.clearButton.transform.position.z);
+		Vector3 playPos = new Vector3(clearPos.x + 90f, basePos.y, this.playButton.transform.position.z);
 		this.clearButton.transform.position = clearPos;
-		Vector3 playPos = new Vector3(clearPos.x + 90f, topLeftWorld.y, this.playButton.transform.position.z);
 		this.playButton.transform.position = playPos;
 	}
 
