@@ -1,0 +1,14 @@
+fix: 视口缩放改为 HUD 相机 orthographicSize 方案（DPI 感知）
+
+原因：按钮的 localScale 会被 DraggableButton.Update() 和
+SliderButton.Start() 覆盖，从父 transform 缩放无效。
+
+方案：将 DPI 感知缩放移至 GuiManager.ApplyViewportScaling()，
+通过调整 HUDCamera.orthographicSize 等比例缩放所有世界空间物体
+（TextMesh、Sprite、BoxCollider、按钮等），不会被任何组件覆盖。
+
+- 删除 InGameGUI.ApplyViewportScale() 及其所有字段
+- GuiManager: Screen.dpi / 160，无 DPI 时回退 Screen.height/1080
+- 与 CheatsUtility（修改器菜单）的 DPI 缩放一致
+
+Co-Authored-By: AtomCode (deepseek-v4-flash) <noreply@atomgit.com>

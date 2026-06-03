@@ -471,7 +471,18 @@ public class GuiManager : Singleton<GuiManager>
 		{
 			this.m_baseOrthographicSize = camera.orthographicSize;
 		}
-		float num = (float)Screen.height / this.m_referenceScreenHeight;
+		// 借鉴修改器菜单(CheatsUtility)的 DPI 感知缩放算法
+		float num;
+		float dpi = Screen.dpi;
+		if (dpi > 1f)
+		{
+			// DPI 基准 160dpi = 1x，例 400dpi → 2.5x
+			num = dpi / 160f;
+		}
+		else
+		{
+			num = (float)Screen.height / this.m_referenceScreenHeight;
+		}
 		if (DeviceInfo.ActiveDeviceFamily != DeviceInfo.DeviceFamily.Pc)
 		{
 			num = Mathf.Max(num, 1.2f);
