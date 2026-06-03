@@ -245,7 +245,8 @@ public class IngameCamera : WPFMonoBehaviour
 			  if (this.m_state != IngameCamera.CameraState.Building)
 			  {
 			   this.StopTransitionToPreview();
-			   if (this.m_savedBuildCameraPosition != Vector3.zero)
+			   // 自由建造模式下退出预览不还原视角，保留自由相机位置
+			   if (!ConstructionUI.FreeGridEnabled && this.m_savedBuildCameraPosition != Vector3.zero)
 			   {
 			    this.panPosition = this.m_savedBuildCameraPosition - (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position;
 			    this.currentPos = this.m_savedBuildCameraPosition;
