@@ -217,7 +217,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			this.m_parts.Add(transform);
 			BasePart component = gameObject.GetComponent<BasePart>();
 			int partTypeCount = WPFMonoBehaviour.levelManager.GetPartTypeCount(component.m_partType);
-			if (InfinitePartsEnabled || partTypeCount != 0 || this.m_purchasableParts.Contains(transform))
+			if (partTypeCount != 0 || this.m_purchasableParts.Contains(transform))
 			{
 				Transform transform2 = UnityEngine.Object.Instantiate<Transform>(transform);
 				component = transform2.GetComponent<BasePart>();
