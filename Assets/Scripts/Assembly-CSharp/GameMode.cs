@@ -100,7 +100,7 @@ public abstract class GameMode
                     // 必须放置小猪才能开始游戏
                     if (!this.levelManager.ContraptionProto.HasPart(BasePart.PartType.Pig))
                     {
-                        return true;
+                        return;
                     }
                     this.levelManager.CheckForLevelStartAchievements();
                     LevelManager.GameState gameState = (this.levelManager.gameState != LevelManager.GameState.Building) ? LevelManager.GameState.Continue : LevelManager.GameState.Running;

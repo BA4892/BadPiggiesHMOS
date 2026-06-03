@@ -157,21 +157,21 @@ public class ContraptionIO : WPFMonoBehaviour
 		float bh = 40f * s;
 		float cy = py + 35f * s;
 
-		string infiniteLabel = ConstructionUI.InfinitePartsEnabled ? "✔ 无限零件" : "  无限零件";
+		string infiniteLabel = ConstructionUI.InfinitePartsEnabled ? "无限零件: 开" : "无限零件: 关";
 		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), infiniteLabel))
 		{
 			ConstructionUI.SetInfiniteParts(!ConstructionUI.InfinitePartsEnabled);
 		}
 		cy += bh + 10f * s;
 
-		string freeGridLabel = ConstructionUI.FreeGridEnabled ? "✔ 自由建造" : "  自由建造";
+		string freeGridLabel = ConstructionUI.FreeGridEnabled ? "自由建造: 开" : "自由建造: 关";
 		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), freeGridLabel))
 		{
 			ConstructionUI.SetFreeBuild(!ConstructionUI.FreeGridEnabled);
 		}
 		cy += bh + 10f * s;
 
-		string overlapLabel = ConstructionUI.OverlapEnabled ? "✔ 重叠建造" : "  重叠建造";
+		string overlapLabel = ConstructionUI.OverlapEnabled ? "重叠建造: 开" : "重叠建造: 关";
 		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), overlapLabel))
 		{
 			ConstructionUI.OverlapEnabled = !ConstructionUI.OverlapEnabled;
