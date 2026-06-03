@@ -155,8 +155,7 @@ public class InGameBuildMenu : WPFMonoBehaviour
 
 	private void SetButtonAmountText(PowerupButton powerupButton, int amount)
 	{
-		string text = (amount != 0 || !Singleton<IapManager>.IsInstantiated()) ? amount.ToString() : string.Empty;
-		powerupButton.SetText(text);
+	 powerupButton.SetText(string.Empty);
 	}
 
 	private Transform FindRecursively(Transform root, string name)

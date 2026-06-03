@@ -220,14 +220,14 @@ public abstract class GameMode
                 Singleton<GameManager>.Instance.LoadEpisodeSelection(true);
                 break;
             case UIEvent.Type.ApplySuperGlue:
-                if (this.levelManager.m_SuperGlueAllowed)
-                {
-                    int num = GameProgress.SuperGlueCount();
-                    if (num > 0 || this.ContraptionProto.HasRegularGlue)
-                    {
-                        num += ((!this.ContraptionProto.HasRegularGlue) ? -1 : 1);
-                        GameProgress.SetSuperGlueCount(num);
-                        GameProgress.Save();
+             if (this.levelManager.m_SuperGlueAllowed)
+             {
+              if (true)
+              {
+               int num = GameProgress.SuperGlueCount();
+               num += ((!this.ContraptionProto.HasRegularGlue) ? -1 : 1);
+               GameProgress.SetSuperGlueCount(num);
+               GameProgress.Save();
                         if (this.ContraptionProto.HasRegularGlue)
                         {
                             this.ContraptionProto.RemoveSuperGlue();
@@ -249,12 +249,12 @@ public abstract class GameMode
                 }
                 break;
             case UIEvent.Type.ApplySuperMagnet:
-                if (this.levelManager.m_SuperMagnetAllowed)
-                {
-                    int num2 = GameProgress.SuperMagnetCount();
-                    if (num2 > 0 || this.ContraptionProto.HasSuperMagnet)
-                    {
-                        num2 += ((!this.ContraptionProto.HasSuperMagnet) ? -1 : 1);
+             if (this.levelManager.m_SuperMagnetAllowed)
+             {
+              int num2 = GameProgress.SuperMagnetCount();
+              if (true)
+              {
+               num2 += ((!this.ContraptionProto.HasSuperMagnet) ? -1 : 1);
                         GameProgress.SetSuperMagnetCount(num2);
                         GameProgress.Save();
                         this.ContraptionProto.HasSuperMagnet = !this.ContraptionProto.HasSuperMagnet;
@@ -267,23 +267,23 @@ public abstract class GameMode
                 }
                 break;
             case UIEvent.Type.ApplyTurboCharge:
-                if (this.levelManager.m_TurboChargeAllowed)
-                {
-                    int num3 = GameProgress.TurboChargeCount();
-                    if (num3 > 0 || this.ContraptionProto.HasTurboCharge)
-                    {
-                        num3 += ((!this.ContraptionProto.HasTurboCharge) ? -1 : 1);
-                        GameProgress.SetTurboChargeCount(num3);
-                        GameProgress.Save();
-                        this.ContraptionProto.HasTurboCharge = !this.ContraptionProto.HasTurboCharge;
-                        EventManager.Send(new InGameBuildMenu.ApplyTurboChargeEvent(num3, this.ContraptionProto.HasTurboCharge));
-                    }
-                    else
-                    {
-                        this.levelManager.ShowPurchaseDialog(IapManager.InAppPurchaseItemType.TurboChargeSingle);
-                    }
-                }
-                break;
+             if (this.levelManager.m_TurboChargeAllowed)
+             {
+              int num3 = GameProgress.TurboChargeCount();
+              if (true)
+              {
+               num3 += ((!this.ContraptionProto.HasTurboCharge) ? -1 : 1);
+               GameProgress.SetTurboChargeCount(num3);
+               GameProgress.Save();
+               this.ContraptionProto.HasTurboCharge = !this.ContraptionProto.HasTurboCharge;
+               EventManager.Send(new InGameBuildMenu.ApplyTurboChargeEvent(num3, this.ContraptionProto.HasTurboCharge));
+              }
+              else
+              {
+               this.levelManager.ShowPurchaseDialog(IapManager.InAppPurchaseItemType.TurboChargeSingle);
+              }
+             }
+             break;
             case UIEvent.Type.LoadContraptionSlot1:
                 this.LoadContraptionFromSlot(0);
                 break;
@@ -297,7 +297,7 @@ public abstract class GameMode
                 if (this.levelManager.m_darkLevel && this.levelManager.LightManager != null)
                 {
                     int num4 = GameProgress.NightVisionCount();
-                    if (num4 > 0 || this.ContraptionProto.HasNightVision)
+                    if (true)
                     {
                         num4 += ((!this.ContraptionProto.HasNightVision) ? -1 : 1);
                         GameProgress.SetNightVisionCount(num4);
