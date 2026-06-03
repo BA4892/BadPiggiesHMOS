@@ -561,7 +561,6 @@ public class CakeRaceMode : GameMode
 
     protected override void OnPigOutOfBounds(Pig.PigOutOfBounds data)
     {
-        this.EndRace(-1, true);
     }
 
     private void StartRace()

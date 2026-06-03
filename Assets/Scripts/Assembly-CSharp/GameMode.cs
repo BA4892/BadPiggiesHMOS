@@ -368,7 +368,6 @@ public abstract class GameMode
 
     protected virtual void OnPigOutOfBounds(Pig.PigOutOfBounds data)
     {
-        this.levelManager.SetGameState(LevelManager.GameState.Building);
     }
 
     protected void LoadContraptionFromSlot(int slotIndex)
