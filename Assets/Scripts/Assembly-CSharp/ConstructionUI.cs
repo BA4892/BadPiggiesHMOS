@@ -430,7 +430,7 @@ public class ConstructionUI : WPFMonoBehaviour
 	private void Update()
 	{
 		this.m_useDragOffset = (Singleton<InputManager>.Instance.UsesTouchInput && !Singleton<BuildCustomizationLoader>.Instance.IsHDVersion);
-		this.m_allowDragPlacement = true;
+		this.m_allowDragPlacement = false;
 
 		if (this.m_disableFunctionality)
 		{
