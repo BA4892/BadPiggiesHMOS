@@ -64,8 +64,11 @@ public class ContraptionIO : WPFMonoBehaviour
 		float px = (Screen.width - panelW) / 2f;
 		float py = (Screen.height - panelH) / 2f;
 
-		// Modal overlay: blocks all input behind the panel
+		// Modal overlay: block all input to the game underneath
+		// Semi-transparent background
 		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
+		// Invisible full-screen button to catch all mouse/touch events
+		GUI.Button(new Rect(0f, 0f, Screen.width, Screen.height), "");
 		GUI.FocusControl(null);
 
 		// Panel background
