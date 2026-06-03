@@ -252,7 +252,7 @@ public class PartSelector : WPFMonoBehaviour, WidgetListener
 				}
 				gameObject2.GetComponent<DraggableButton>().DragIconScale = 1.75f;
 				Transform transform = gameObject2.transform.Find("PartCount");
-				transform.GetComponent<TextMesh>().text = partDesc.useCount.ToString();
+				transform.GetComponent<TextMesh>().text = partDesc.CurrentCount.ToString();
 				transform.GetComponent<PartCounter>().m_partType = partDesc.part.m_partType;
 				transform.GetComponent<Renderer>().sortingOrder = 1;
 			}

@@ -1374,7 +1374,9 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			get
 			{
-				return this.useCount;
+				if (InfinitePartsEnabled)
+					return this.useCount;
+				return this.maxCount - this.useCount;
 			}
 		}
 
