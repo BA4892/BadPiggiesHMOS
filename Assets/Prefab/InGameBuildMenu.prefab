@@ -6219,6 +6219,7 @@ GameObject:
   - component: {fileID: 114248969861037212}
   - component: {fileID: 114435125529810439}
   - component: {fileID: 114569836172754587}
+  - component: {fileID: 114907463065225456}
   - component: {fileID: 114402556895952096}
   m_Layer: 10
   m_Name: SuperBuildSelectionButton
@@ -6360,6 +6361,20 @@ MonoBehaviour:
   m_pivotX: 0
   m_pivotY: 0
   m_updateCollider: 1
+--- !u!114 &114907463065225456
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1501372036467258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  condition: 22
+  not: 0
+  disableGameObject: 0
 --- !u!114 &114402556895952096
 MonoBehaviour:
   m_ObjectHideFlags: 1
