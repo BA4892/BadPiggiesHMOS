@@ -422,6 +422,14 @@ public class ContraptionIO : WPFMonoBehaviour
 		ConstructionUI.BlockInput = block;
 	}
 
+	/// <summary>打开建造选项面板（供外部按钮调用）</summary>
+	public void OpenBuildPanel()
+	{
+		this.m_panelOpen = true;
+		this.m_panelMode = PanelMode.Build;
+		this.BlockGameInput(true);
+	}
+
 	/// <summary>
 	/// 判断屏幕坐标是否点击在 ContraptionIO 的按钮区域上，
 	/// 用于 ConstructionUI.HandleDragging 在 Update 阶段提前屏蔽网格交互。
