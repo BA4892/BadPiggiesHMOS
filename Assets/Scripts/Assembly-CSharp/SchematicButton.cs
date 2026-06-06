@@ -34,35 +34,31 @@ public class SchematicButton : SliderButton
 
 	protected override void Start()
 	{
-		base.Start();
-		if (SchematicButton.LevelManager != null && !SchematicButton.LevelManager.m_sandbox)
-		{
-			return;
-		}
-		this.origPositions = new List<Vector3>();
-		this.targetPositions = new List<Vector3>();
-		foreach (GameObject gameObject in this.toggleList)
-		{
-			this.origPositions.Add(gameObject.transform.position);
-			this.targetPositions.Add(gameObject.transform.position + new Vector3(0f, 5f));
-		}
-		for (int i = 0; i < this.SLOT_COUNT; i++)
-		{
-			Transform transform = base.transform.FindChildRecursively(string.Format("Slot{0:00}", i + 1));
-			if (!(transform == null))
-			{
-				Transform transform2 = transform.Find("SlotSelected");
-				if (!(transform2 == null))
-				{
-					this.selectedSlotSprites.Add(transform2);
-					transform2.GetComponent<Renderer>().enabled = false;
-				}
-			}
-		}
-		if (!GameProgress.HasKey(SchematicButton.LastLoadedSlotKey, GameProgress.Location.Local, null))
-		{
-			GameProgress.SetInt(SchematicButton.LastLoadedSlotKey, 0, GameProgress.Location.Local);
-		}
+	 base.Start();
+	 this.origPositions = new List<Vector3>();
+	 this.targetPositions = new List<Vector3>();
+	 foreach (GameObject gameObject in this.toggleList)
+	 {
+	  this.origPositions.Add(gameObject.transform.position);
+	  this.targetPositions.Add(gameObject.transform.position + new Vector3(0f, 5f));
+	 }
+	 for (int i = 0; i < this.SLOT_COUNT; i++)
+	 {
+	  Transform transform = base.transform.FindChildRecursively(string.Format("Slot{0:00}", i + 1));
+	  if (!(transform == null))
+	  {
+	   Transform transform2 = transform.Find("SlotSelected");
+	   if (!(transform2 == null))
+	   {
+	    this.selectedSlotSprites.Add(transform2);
+	    transform2.GetComponent<Renderer>().enabled = false;
+	   }
+	  }
+	 }
+	 if (!GameProgress.HasKey(SchematicButton.LastLoadedSlotKey, GameProgress.Location.Local, null))
+	 {
+	  GameProgress.SetInt(SchematicButton.LastLoadedSlotKey, 0, GameProgress.Location.Local);
+	 }
 	}
 
 	private void OnEnable()
@@ -97,10 +93,6 @@ public class SchematicButton : SliderButton
 
 	private void OnReceivedEvent(UIEvent data)
 	{
-		if (SchematicButton.LevelManager != null && !SchematicButton.LevelManager.m_sandbox)
-		{
-			return;
-		}
 		int num = -1;
 		UIEvent.Type type = data.type;
 		if (type != UIEvent.Type.LoadContraptionSlot1)
@@ -137,34 +129,11 @@ public class SchematicButton : SliderButton
 		{
 			return;
 		}
-		this.EnableRendererRecursively(base.gameObject, true);
-		int @int = GameProgress.GetInt(SchematicButton.LastLoadedSlotKey, 0, GameProgress.Location.Local, null);
-		for (int i = 0; i < this.selectedSlotSprites.Count; i++)
+		// 打开建造选项面板
+		ContraptionIO io = UnityEngine.Object.FindObjectOfType<ContraptionIO>(true);
+		if (io != null)
 		{
-			this.selectedSlotSprites[i].GetComponent<Renderer>().enabled = (@int == i);
-		}
-		bool flag = this.isButtonOut;
-		this.InitAnimationStates(flag, new AnimationState[]
-		{
-			base.GetComponent<Animation>()["SchematicsButtonSlide"],
-			this.button.GetComponent<Animation>()["ToolBoxButton"]
-		});
-		this.button.GetComponent<Animation>().Play();
-		base.GetComponent<Animation>().Play();
-		this.isButtonOut = !this.isButtonOut;
-		if (this.isButtonOut)
-		{
-		}
-		for (int j = 0; j < this.toggleList.Count; j++)
-		{
-			if (flag)
-			{
-				base.StartCoroutine(this.MoveObject(this.toggleList[j].transform, this.origPositions[j]));
-			}
-			else
-			{
-				base.StartCoroutine(this.MoveObject(this.toggleList[j].transform, this.targetPositions[j]));
-			}
+			io.OpenBuildPanel();
 		}
 	}
 
