@@ -1,98 +1,76 @@
-# Rise and Swine — 鸿蒙版
+# Rise and Swine — HarmonyOS Edition
 
-> 基于 [Bad-Piggies-Original](https://github.com/BP-Innovation/Bad-Piggies-Original)（原 `bad-piggies-2.3.6`）的维护分支，适配 **鸿蒙 (OpenHarmony)** 平台。
+> Based on the maintenance branch of [Bad-Piggies-Original](https://github.com/BP-Innovation/Bad-Piggies-Original) (originally `bad-piggies-2.3.6`), adapted for the **HarmonyOS (OpenHarmony)** platform.
 
-已测试平台：**PC、Mac & Linux 独立版、Android、WebGL**，以及 **鸿蒙系统设备**。
+Tested platforms: **PC, Mac & Linux standalone versions, Android, WebGL**, and **OpenHarmony devices**.
 
 ---
 
-## 工程说明
+## Project Details
 
-| 项目 | 说明 |
+| Item | Description |
 |------|------|
-| 引擎 | **团结引擎 1.9.1**（基于 Unity 2022.3.62t9） |
-| 包名 | `com.rovio.badpiggies`（OpenHarmony） |
-| 脚本后端 | IL2CPP |
-| 目标架构 | ARM64 |
-| 默认帧率 | 120 FPS |
-| 界面语言 | 中文 |
+| Engine | **Tuanjie Engine 1.9.1** (based on Unity 2022.3.62t9) |
+| Package Name | `com.rovio.badpiggies` (OpenHarmony) |
+| Script Backend | IL2CPP |
+| Target Architecture | ARM64 |
+| Default Frame Rate | 120 FPS |
+| Interface Language | Chinese |
 
-### 升级迁移内容
+### Upgrade and Migration Details
 
-- Unity 2018.4 → 团结引擎 1.9.1（Unity 2022.3）
-- 移除已废弃 API：`GUIText`、`GUITexture`、`GUILayer` → 替换为 `UI.Text`、`RawImage`
-- 配置原生鸿蒙构建目标
-- 汉化破解器面板所有按钮文本
-- AssetBundle 加载超时保护，防止 Editor 模式下卡死
-
----
-
-## 名称由来
-
-我怀疑《捣蛋猪》在发布前的原名是 *"When Pigs Fly"*（正好是正式版中某个章节的名称）。*"Rise and Swine"* 同样是游戏中的一个章节，它取代了 *When Pigs Fly* 成为第二章，因此我将本项目以此命名。
+- Unity 2018.4 → Unity Engine 1.9.1 (Unity 2022.3)
+- Removed deprecated APIs: `GUIText`, `GUITexture`, `GUILayer` → Replaced with `UI.Text`, `RawImage`
+- Configured native HarmonyOS build targets
+- Localized all button text on the cracker panel
+- Added AssetBundle load timeout protection to prevent Editor mode from freezing
 
 ---
 
-## 构建方法
+## Origin of the Name
 
-### 1. 克隆项目
+I suspect that *“When Pigs Fly”* was the original title of *“The Mischievous Pig”* before its release (which happens to be the name of a chapter in the official version). *“Rise and Swine”* is also a chapter in the game; it replaced *“When Pigs Fly”* as Chapter 2, so I named this project after it.
+
+---
+
+## Build Instructions
+
+### 1. Clone the project
 
 ```bash
 git clone https://gitcode.com/LiquidStudio/BadPiggiesHMOS.git
 ```
 
-然后在团结引擎 1.9.1+ 中打开项目。
+Then open the project in Unity Engine 1.9.1 or later.
 
-### 2. 构建 AssetBundles
+### 2. Build AssetBundles
 
-在 Unity 菜单栏中执行：
+In the Unity menu bar, execute:
 ```
 Assets > Build AssetBundles
 ```
-此操作会自动将所有 `.unity3d` 文件从 `Assets/AssetBundles/` 复制到 `StreamingAssets/AssetBundles/`。
+This will automatically copy all `.unity3d` files from `Assets/AssetBundles/` to `StreamingAssets/AssetBundles/`.
 
-### 3. 运行 / 打包
+### 3. Run / Package
 
-- **Editor 测试**：直接点击 Play 按钮
-- **鸿蒙打包**：`File > Build Settings` → 选择 **OpenHarmony** → `Build` → 用 DevEco Studio 打开生成工程，签名打包为 `.hap`
-- **其他平台**：选择对应平台后按相同流程构建
-
----
-
-## 修改功能说明
-
-本分支在原始游戏基础上增加了以下修改功能：
-
-### 🎮 修改器（自由建造）
-
-| 功能 | 说明 |
-|------|------|
-| **自由建造模式** | 开启后无零件限制，任意零件可自由放置 |
-| **移除开始游戏限制** | 不需要小猪/蛋/南瓜，不需要底盘连通性，任意状态下均可开始 |
-| **移除道具使用限制** | 超级胶水、超级磁铁、涡轮加速、夜视仪在所有关卡均可使用 |
-| **超级蓝图无限** | 超级蓝图无限次免费使用，无需购买消耗 |
-| **双击退出自由探索** | 已移除双击退出行为，仅通过返回按钮 / 滚轮缩放退出 |
-
-### 🚗 载具（零件连接与重叠建造）
-
-| 功能 | 说明 |
-|------|------|
-| **跨层零件连接** | `FindNeighbours` / `GetPartAt` 改为查所有层级，埋藏零件可与相邻格子任意层零件连接 |
-| **框架包裹** | 重叠建造时优先使用包裹（enclosure）逻辑，框架可包裹发动机、小猪等零件 |
-| **触屏拖拽放置** | 触屏设备支持手指滑动快速连续放置零件，与鼠标行为一致 |
-| **深度优先建造** | 同格子可叠加多个零件，Z 轴偏移渲染，支持碰撞忽略 |
-
-### 🏗️ 建造界面
-
-| 功能 | 说明 |
-|------|------|
-| **视口自适应缩放** | 建造/载具按钮及弹窗在手机设备上根据屏幕高度自动缩放，最小 1.5x |
-| **自由探索视角** | 点击右上角按钮可缩放预览，移动视角；退出后摄像机回到进入前位置（非关卡起点） |
-| **移除关卡视野强制复位** | 退出自由探索模式时，摄像机保持探索位置，不会被拉回关卡起点 |
-| **UI 标签兼容** | 替换 `CompareTag` 为 `t.name` 比较，避免标签未定义异常 |
+- **Editor Testing**: Simply click the Play button
+- **OpenHarmony Packaging**: `File > Build Settings` → Select **OpenHarmony** → `Build` → Open the generated project in DevEco Studio, sign and package it as `.hap`
+- **Other Platforms**: Select the corresponding platform and follow the same build process
 
 ---
 
-## 开源许可
+## Modification Features
 
-本项目基于原仓库的开源许可协议。详情请见 [LICENSE](./LICENSE) 文件。
+This branch adds the following modifications to the original game:
+
+### 🎮 Modifier (Free Build)
+
+| Feature | Description |
+|------|------|
+| **Free Build Mode** | When enabled, there are no part restrictions; any part can be placed freely |
+| **Remove Start Game Restrictions** | No pig/egg/pumpkin required; no chassis connectivity required; can start from any state |
+| **Remove Item Usage Restrictions** | Super Glue, Super Magnets, Turbo Boost, and Night Vision can be used in all levels |
+| **Unlimited Super Blueprints** | Use Super Blueprints an unlimited number of times for free; no purchases or consumption required |
+| **Double-Click to Exit Free Exploration** | The double-click exit behavior has been removed; only
+
+Translated with DeepL.com (free version)
