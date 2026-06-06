@@ -36,9 +36,19 @@ public class ConstructionUI : WPFMonoBehaviour
    {
     constructionUI.RemoveExtraParts();
    }
+   // 恢复每个零件的实际数量（不可用 InfiniteParts 期间的 originalMaxCount）
    foreach (ConstructionUI.PartDesc partDesc in constructionUI.PartDescriptors)
    {
-    partDesc.maxCount = enabled ? int.MaxValue : partDesc.originalMaxCount;
+    if (enabled)
+    {
+     partDesc.maxCount = int.MaxValue;
+    }
+    else
+    {
+     int realCount = WPFMonoBehaviour.levelManager.GetPartTypeCount(partDesc.part.m_partType);
+     partDesc.maxCount = realCount;
+     partDesc.originalMaxCount = realCount;
+    }
     EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
    }
   }
@@ -151,7 +161,20 @@ public class ConstructionUI : WPFMonoBehaviour
 
  private void RemoveExtraParts()
  {
-  this.m_partDescs.RemoveAll(partDesc => this.m_addedPartTypes.Contains(partDesc.part.m_partType));
+  // 收集关卡实际提供的零件类型（包括可购买的）
+  HashSet<BasePart.PartType> levelProvidedTypes = new HashSet<BasePart.PartType>();
+  foreach (GameObject go in WPFMonoBehaviour.gameData.m_parts)
+  {
+   BasePart bp = go.GetComponent<BasePart>();
+   if (bp == null) continue;
+   int typeCount = WPFMonoBehaviour.levelManager.GetPartTypeCount(bp.m_partType);
+   if (typeCount != 0 || this.m_purchasableParts.Contains(go.transform))
+   {
+    levelProvidedTypes.Add(bp.m_partType);
+   }
+  }
+  // 移除关卡未提供的零件
+  this.m_partDescs.RemoveAll(partDesc => !levelProvidedTypes.Contains(partDesc.part.m_partType));
   this.m_addedPartTypes.Clear();
   if (this.partSelector != null)
   {
