@@ -6218,7 +6218,6 @@ GameObject:
   - component: {fileID: 65964799513481049}
   - component: {fileID: 114248969861037212}
   - component: {fileID: 114435125529810439}
-  - component: {fileID: 114907463065225456}
   - component: {fileID: 114569836172754587}
   - component: {fileID: 114402556895952096}
   m_Layer: 10
@@ -6344,20 +6343,6 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_anchor: 0
   relativePosition: 226.2039
---- !u!114 &114907463065225456
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1501372036467258}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  condition: 22
-  not: 0
-  disableGameObject: 0
 --- !u!114 &114569836172754587
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -6630,7 +6615,6 @@ GameObject:
   - component: {fileID: 65409995826388774}
   - component: {fileID: 114892602039125677}
   - component: {fileID: 111365666178542023}
-  - component: {fileID: 114210940513093597}
   m_Layer: 10
   m_Name: Button
   m_TagString: Untagged
@@ -6778,20 +6762,6 @@ Animation:
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
   m_CullingType: 0
---- !u!114 &114210940513093597
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1672074089512371}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  condition: 24
-  not: 0
-  disableGameObject: 0
 --- !u!1 &1998442695605181
 GameObject:
   m_ObjectHideFlags: 1
@@ -6804,7 +6774,6 @@ GameObject:
   - component: {fileID: 23198671174902221}
   - component: {fileID: 114883891836540675}
   - component: {fileID: 114454415825364392}
-  - component: {fileID: 114609067533900972}
   m_Layer: 10
   m_Name: Gear
   m_TagString: Untagged
@@ -6894,20 +6863,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 057aa359fd418e804d2cf98a754e0065, type: 3}
   m_Name:
   m_EditorClassIdentifier:
---- !u!114 &114609067533900972
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1998442695605181}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  condition: 24
-  not: 0
-  disableGameObject: 0
 --- !u!1 &1396948218435841
 GameObject:
   m_ObjectHideFlags: 1
@@ -6989,7 +6944,6 @@ GameObject:
   - component: {fileID: 114850019112503532}
   - component: {fileID: 114776306018829790}
   - component: {fileID: 114926256015044771}
-  - component: {fileID: 114693401453650594}
   - component: {fileID: 114404485992875414}
   m_Layer: 10
   m_Name: Slot01
@@ -7129,20 +7083,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 057aa359fd418e804d2cf98a754e0065, type: 3}
   m_Name:
   m_EditorClassIdentifier:
---- !u!114 &114693401453650594
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1808499492066416}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  condition: 24
-  not: 0
-  disableGameObject: 0
 --- !u!114 &114404485992875414
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -7369,7 +7309,6 @@ GameObject:
   - component: {fileID: 114742918812808428}
   - component: {fileID: 114837188001313803}
   - component: {fileID: 114735172197058236}
-  - component: {fileID: 114088355426994104}
   - component: {fileID: 114736428634519316}
   m_Layer: 10
   m_Name: Slot02
@@ -7509,20 +7448,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 057aa359fd418e804d2cf98a754e0065, type: 3}
   m_Name:
   m_EditorClassIdentifier:
---- !u!114 &114088355426994104
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1158622740559912}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  condition: 24
-  not: 0
-  disableGameObject: 0
 --- !u!114 &114736428634519316
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -7749,7 +7674,6 @@ GameObject:
   - component: {fileID: 114702348977282073}
   - component: {fileID: 114672863877051715}
   - component: {fileID: 114997325182017594}
-  - component: {fileID: 114192206233214687}
   - component: {fileID: 114116470893039730}
   m_Layer: 10
   m_Name: Slot03
@@ -7889,20 +7813,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 057aa359fd418e804d2cf98a754e0065, type: 3}
   m_Name:
   m_EditorClassIdentifier:
---- !u!114 &114192206233214687
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1588551026970819}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d4a7a2164aaeaa8d4bc4ea6c7b981f14, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  condition: 24
-  not: 0
-  disableGameObject: 0
 --- !u!114 &114116470893039730
 MonoBehaviour:
   m_ObjectHideFlags: 1
