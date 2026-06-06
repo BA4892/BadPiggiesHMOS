@@ -58,26 +58,7 @@ public class ContraptionIO : WPFMonoBehaviour
    this.m_skinInitialized = true;
   }
 
-		if (!this.m_panelOpen)
-		{
-			float btnSize = 60f * this.m_guiScale;
-			float margin = 10f * this.m_guiScale;
-			float cx = Screen.width - btnSize - margin;
-			float cy = (Screen.height - btnSize * 2f - margin) / 2f;
-			if (GUI.Button(new Rect(cx, cy, btnSize, btnSize), "载具"))
-			{
-				this.m_panelOpen = true;
-				this.m_panelMode = PanelMode.Main;
-				this.BlockGameInput(true);
-			}
-			if (GUI.Button(new Rect(cx, cy + btnSize + margin, btnSize, btnSize), "建造"))
-			{
-				this.m_panelOpen = true;
-				this.m_panelMode = PanelMode.Build;
-				this.BlockGameInput(true);
-			}
-		}
-		else
+		if (this.m_panelOpen)
 		{
 			this.DrawPanel();
 		}
@@ -90,11 +71,8 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		switch (this.m_panelMode)
 		{
-			case PanelMode.Main:
-				panelH = 200f * this.m_guiScale;
-				break;
 			case PanelMode.Build:
-				panelH = 250f * this.m_guiScale;
+				panelH = 340f * this.m_guiScale;
 				break;
 			case PanelMode.Save:
 				panelH = 260f * this.m_guiScale;
@@ -111,14 +89,10 @@ public class ContraptionIO : WPFMonoBehaviour
 		float py = (Screen.height - panelH) / 2f;
 
 		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
-		string boxTitle = (this.m_panelMode == PanelMode.Build) ? "建造选项" : "载具管理";
-		GUI.Box(new Rect(px, py, panelW, panelH), boxTitle);
+		GUI.Box(new Rect(px, py, panelW, panelH), "建造选项");
 
 		switch (this.m_panelMode)
 		{
-			case PanelMode.Main:
-				DrawMainButtons(px, py, panelW);
-				break;
 			case PanelMode.Build:
 				DrawBuildPanel(px, py, panelW);
 				break;
@@ -131,34 +105,6 @@ public class ContraptionIO : WPFMonoBehaviour
 			case PanelMode.ConfirmDelete:
 				DrawConfirmDelete(px, py, panelW);
 				break;
-		}
-	}
-
-	private void DrawMainButtons(float px, float py, float panelW)
-	{
-		float s = this.m_guiScale;
-		float cy = py + 35f * s;
-		float bw = panelW - 20f * s;
-		float bh = 40f * s;
-
-		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "保存载具"))
-		{
-			this.m_fileName = "contraption_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
-			this.m_panelMode = PanelMode.Save;
-		}
-		cy += bh + 10f * s;
-
-		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "载入载具"))
-		{
-			RefreshFileList();
-			this.m_panelMode = PanelMode.Load;
-		}
-		cy += bh + 10f * s;
-
-		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "关闭"))
-		{
-			this.m_panelOpen = false;
-			this.BlockGameInput(false);
 		}
 	}
 
@@ -191,6 +137,20 @@ public class ContraptionIO : WPFMonoBehaviour
 		}
 		cy += bh + 10f * s;
 
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "保存载具"))
+		{
+			this.m_fileName = "contraption_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+			this.m_panelMode = PanelMode.Save;
+		}
+		cy += bh + 10f * s;
+
+		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "载入载具"))
+		{
+			RefreshFileList();
+			this.m_panelMode = PanelMode.Load;
+		}
+		cy += bh + 10f * s;
+
 		if (GUI.Button(new Rect(px + 10f * s, cy, bw, bh), "关闭"))
 		{
 			this.m_panelOpen = false;
@@ -206,7 +166,7 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		if (GUI.Button(new Rect(px + 10f * s, py + 30f * s, 60f * s, 30f * s), "返回"))
 		{
-			this.m_panelMode = PanelMode.Main;
+			this.m_panelMode = PanelMode.Build;
 			return;
 		}
 
@@ -223,12 +183,12 @@ public class ContraptionIO : WPFMonoBehaviour
 				safeName = "unnamed";
 			}
 			SaveContraption(safeName);
-			this.m_panelMode = PanelMode.Main;
+			this.m_panelMode = PanelMode.Build;
 		}
 
 		if (GUI.Button(new Rect(px + 10f * s, py + 195f * s, bw, bh), "取消"))
 		{
-			this.m_panelMode = PanelMode.Main;
+			this.m_panelMode = PanelMode.Build;
 		}
 	}
 
@@ -239,7 +199,7 @@ public class ContraptionIO : WPFMonoBehaviour
 
 		if (GUI.Button(new Rect(px + 10f * s, py + 30f * s, 60f * s, 30f * s), "返回"))
 		{
-			this.m_panelMode = PanelMode.Main;
+			this.m_panelMode = PanelMode.Build;
 			return;
 		}
 
@@ -460,7 +420,6 @@ public class ContraptionIO : WPFMonoBehaviour
 
 	private enum PanelMode
 	{
-		Main,
 		Build,
 		Save,
 		Load,
