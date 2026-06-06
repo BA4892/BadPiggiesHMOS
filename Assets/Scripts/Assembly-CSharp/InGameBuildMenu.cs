@@ -242,7 +242,7 @@ public class InGameBuildMenu : WPFMonoBehaviour
 		}
 		if (this.editorButtons)
 		{
-			this.editorButtons.SetActive(true);
+			this.editorButtons.SetActive(false);
 		}
 	}
 
@@ -318,20 +318,10 @@ public class InGameBuildMenu : WPFMonoBehaviour
 
 	public void NextTrack()
 	{
-		ContraptionIO io = UnityEngine.Object.FindObjectOfType<ContraptionIO>();
-		if (io != null)
-		{
-			io.OpenBuildPanel();
-		}
 	}
 
 	public void PreviousTrack()
 	{
-		ContraptionIO io = UnityEngine.Object.FindObjectOfType<ContraptionIO>();
-		if (io != null)
-		{
-			io.OpenBuildPanel();
-		}
 	}
 
 	[SerializeField]

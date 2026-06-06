@@ -25,7 +25,8 @@ public class InGameFlightMenu : WPFMonoBehaviour
 			this.cheatButton1Star.SetActive(false);
 			this.cheatButton3Stars.SetActive(false);
 		}
-		this.editorButtons.SetActive(false);
+		this.editorButtons.SetActive(true);
+		this.superContraptionIndexButton.gameObject.SetActive(true);
 		this.leftButtons[0].SetActive(!flag);
 		this.leftButtons[1].SetActive(flag);
 		this.leftButtons[2].SetActive(!flag);
@@ -89,6 +90,28 @@ public class InGameFlightMenu : WPFMonoBehaviour
 			partType = BasePart.PartType.Engine;
 		}
 		return partType;
+	}
+
+	public void SetSuperContraptionIndex(int index)
+	{
+	 if (WPFMonoBehaviour.levelManager == null)
+	 {
+	  return;
+	 }
+	 // 停止载具，返回建造模式
+	 if (WPFMonoBehaviour.levelManager.ContraptionRunning != null)
+	 {
+	  WPFMonoBehaviour.levelManager.ContraptionRunning.StopContraption();
+	  UnityEngine.Object.Destroy(WPFMonoBehaviour.levelManager.ContraptionRunning.gameObject);
+	  WPFMonoBehaviour.levelManager.ContraptionRunning = null;
+	 }
+	 WPFMonoBehaviour.levelManager.SetGameState(LevelManager.GameState.Building);
+	 // 打开建造选项面板
+	 ContraptionIO io = UnityEngine.Object.FindObjectOfType<ContraptionIO>(true);
+	 if (io != null)
+	 {
+	  io.OpenBuildPanel();
+	 }
 	}
 
 	public void CompleteLevelWithThreeStars()
