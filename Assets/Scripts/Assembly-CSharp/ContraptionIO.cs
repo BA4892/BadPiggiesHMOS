@@ -6,45 +6,55 @@ using UnityEngine;
 
 public class ContraptionIO : WPFMonoBehaviour
 {
-	private void OnGUI()
-	{
-		if (WPFMonoBehaviour.levelManager == null || WPFMonoBehaviour.levelManager.gameState != LevelManager.GameState.Building)
-		{
-			this.m_panelOpen = false;
-			return;
-		}
+ private void OnGUI()
+ {
+  if (WPFMonoBehaviour.levelManager == null || WPFMonoBehaviour.levelManager.gameState != LevelManager.GameState.Building)
+  {
+   if (this.m_panelOpen)
+   {
+    this.BlockGameInput(false);
+   }
+   this.m_panelOpen = false;
+   return;
+  }
 
-		if (!this.m_skinInitialized)
-		{
-		 this.m_skin = GUI.skin;
-		 float dpi = Screen.dpi;
-		 // DPI 缩放因子
-		 if (dpi > 1f)
-		 {
-		  this.m_guiScale = dpi / 160f;
-		 }
-		 else
-		 {
-		  this.m_guiScale = (float)Screen.height / 1080f;
-		 }
-		 this.m_guiScale = Mathf.Clamp(this.m_guiScale, 1f, 3.5f);
+  if (!this.m_skinInitialized)
+  {
+   // 防止其他组件（如 CheatsUtility）将 GUI.skin 设为 null 导致空引用
+   this.m_skin = GUI.skin;
+   if (this.m_skin == null)
+   {
+    this.m_skin = new GUISkin();
+    GUI.skin = this.m_skin;
+   }
+   float dpi = Screen.dpi;
+   // DPI 缩放因子
+   if (dpi > 1f)
+   {
+    this.m_guiScale = dpi / 160f;
+   }
+   else
+   {
+    this.m_guiScale = (float)Screen.height / 1080f;
+   }
+   this.m_guiScale = Mathf.Clamp(this.m_guiScale, 1f, 3.5f);
 
-		 int fontSize;
-		 if (dpi > 1f)
-		 {
-		  fontSize = Mathf.FloorToInt(0.1f * dpi + 2f);
-		 }
-		 else
-		 {
-		  fontSize = Mathf.RoundToInt(13f * (float)Screen.height / 1080f);
-		 }
-		 fontSize = Mathf.Max(fontSize, 13);
-			this.m_skin.button.fontSize = fontSize;
-			this.m_skin.label.fontSize = fontSize;
-			this.m_skin.textField.fontSize = fontSize;
-			this.m_skin.button.wordWrap = true;
-			this.m_skinInitialized = true;
-		}
+   int fontSize;
+   if (dpi > 1f)
+   {
+    fontSize = Mathf.FloorToInt(0.1f * dpi + 2f);
+   }
+   else
+   {
+    fontSize = Mathf.RoundToInt(13f * (float)Screen.height / 1080f);
+   }
+   fontSize = Mathf.Max(fontSize, 13);
+   this.m_skin.button.fontSize = fontSize;
+   this.m_skin.label.fontSize = fontSize;
+   this.m_skin.textField.fontSize = fontSize;
+   this.m_skin.button.wordWrap = true;
+   this.m_skinInitialized = true;
+  }
 
 		if (!this.m_panelOpen)
 		{

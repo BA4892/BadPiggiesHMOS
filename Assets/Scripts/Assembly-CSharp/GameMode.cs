@@ -225,7 +225,7 @@ public abstract class GameMode
                 Singleton<GameManager>.Instance.LoadEpisodeSelection(true);
                 break;
             case UIEvent.Type.ApplySuperGlue:
-             if (this.levelManager.m_SuperGlueAllowed)
+             if (this.levelManager.m_SuperGlueAllowed || ConstructionUI.InfinitePartsEnabled)
              {
               if (true)
               {
@@ -254,7 +254,7 @@ public abstract class GameMode
                 }
                 break;
             case UIEvent.Type.ApplySuperMagnet:
-             if (this.levelManager.m_SuperMagnetAllowed)
+             if (this.levelManager.m_SuperMagnetAllowed || ConstructionUI.InfinitePartsEnabled)
              {
               int num2 = GameProgress.SuperMagnetCount();
               if (true)
@@ -272,7 +272,7 @@ public abstract class GameMode
                 }
                 break;
             case UIEvent.Type.ApplyTurboCharge:
-             if (this.levelManager.m_TurboChargeAllowed)
+             if (this.levelManager.m_TurboChargeAllowed || ConstructionUI.InfinitePartsEnabled)
              {
               int num3 = GameProgress.TurboChargeCount();
               if (true)
@@ -299,7 +299,7 @@ public abstract class GameMode
                 this.LoadContraptionFromSlot(2);
                 break;
             case UIEvent.Type.ApplyNightVision:
-                if (this.levelManager.m_darkLevel && this.levelManager.LightManager != null)
+                if ((this.levelManager.m_darkLevel && this.levelManager.LightManager != null) || ConstructionUI.InfinitePartsEnabled)
                 {
                     int num4 = GameProgress.NightVisionCount();
                     if (true)

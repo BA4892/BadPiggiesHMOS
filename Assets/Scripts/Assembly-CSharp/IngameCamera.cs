@@ -33,6 +33,7 @@ public class IngameCamera : WPFMonoBehaviour
 		this.m_camera.orthographic = true;
 		this.m_cameraLimits = WPFMonoBehaviour.levelManager.CurrentCameraLimits;
 		this.m_cameraMaxZoom = Mathf.Min(Mathf.Min(this.m_cameraLimits.size.x, this.m_cameraLimits.size.y) / 2f, 60f);
+		this.m_freeBuildMaxZoom = 200f;
 		this.m_cameraMinZoom = 2.5f;
 		if (Singleton<BuildCustomizationLoader>.Instance.IsHDVersion)
 		{
@@ -77,15 +78,20 @@ public class IngameCamera : WPFMonoBehaviour
 		}
 		this.m_cameraBuildZoom = this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].zoom;
 		base.gameObject.SetActive(true);
-		// 加载上次保存的自由建造相机位置
-		if (PlayerPrefs.HasKey("FreeCameraPosX"))
+		// 加载本关卡保存的自由建造相机位置（按关卡隔离）
+		m_currentLevelKeyPrefix = this.GetCurrentLevelKeyPrefix();
+		if (PlayerPrefs.HasKey(GetFreeCamPrefsKey("X")))
 		{
 			m_savedFreeBuildPosition = new Vector3(
-				PlayerPrefs.GetFloat("FreeCameraPosX"),
-				PlayerPrefs.GetFloat("FreeCameraPosY"),
-				PlayerPrefs.GetFloat("FreeCameraPosZ", -15f)
+				PlayerPrefs.GetFloat(GetFreeCamPrefsKey("X")),
+				PlayerPrefs.GetFloat(GetFreeCamPrefsKey("Y")),
+				PlayerPrefs.GetFloat(GetFreeCamPrefsKey("Z"), -15f)
 			);
 			m_hasSavedFreeBuildPosition = true;
+		}
+		else
+		{
+			m_hasSavedFreeBuildPosition = false;
 		}
 	}
 
@@ -289,6 +295,7 @@ public class IngameCamera : WPFMonoBehaviour
 			     this.m_transitioningToFreeBuildPosition = true;
 			    }
 			   }
+			   this.m_returningFromFreeBuild = false;
 			   this.m_state = IngameCamera.CameraState.Building;
 			  }
 			  this.UpdateGameCamera(ref this.currentPos, ref this.currentFOV);
@@ -410,10 +417,10 @@ public class IngameCamera : WPFMonoBehaviour
 				m_savedFreeBuildPosition = currentPos;
 				m_hasSavedFreeBuildPosition = true;
 			}
-			// 仅允许缩放
+			// 仅允许缩放（自由建造使用更大的最大缩放值）
 			float zoomDelta2 = this.GetZoomDelta();
 			currentFOV += zoomDelta2;
-			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_cameraMaxZoom);
+			currentFOV = Mathf.Clamp(currentFOV, this.m_cameraMinZoom, this.m_freeBuildMaxZoom);
 			this.m_returnToCenterTimer = 0f;
 			this.m_returnToCenterSpeed = 0f;
 			// 网格视觉图案跟随相机视角中心，偏移四舍五入到整数保证与实际建造网格对齐
@@ -433,6 +440,24 @@ public class IngameCamera : WPFMonoBehaviour
 		}
 		Vector3 target = (Vector3)this.m_cameraPreview.ControlPoints[this.m_cameraPreview.ControlPoints.Count - 1].position + this.panPosition;
 		Vector3 a = target - currentPos;
+		// 自由建造关闭回到正常建造：带加速的拉回动画
+		if (this.m_returningFromFreeBuild)
+		{
+			this.m_freeBuildReturnProgress += GameTime.DeltaTime * 1.5f;
+			if (this.m_freeBuildReturnProgress >= 1f)
+			{
+				this.m_freeBuildReturnProgress = 1f;
+				this.m_returningFromFreeBuild = false;
+			}
+			// 缓出曲线：t = 1 - (1 - progress)^3
+			float t = 1f - (1f - this.m_freeBuildReturnProgress) * (1f - this.m_freeBuildReturnProgress) * (1f - this.m_freeBuildReturnProgress);
+			float returnTargetX = Mathf.Lerp(this.m_freeBuildReturnStart.x, target.x, t);
+			float returnTargetY = Mathf.Lerp(this.m_freeBuildReturnStart.y, target.y, t);
+			currentPos = new Vector3(returnTargetX, returnTargetY, currentPos.z);
+			float returnTargetFov = Mathf.Lerp(this.m_freeBuildReturnStartZoom, this.m_cameraBuildZoom, t);
+			currentFOV = returnTargetFov;
+			return;
+		}
 		currentPos += a * GameTime.DeltaTime * 4f;
 		float num = this.m_cameraBuildZoom - currentFOV;
 		currentFOV += num * GameTime.DeltaTime * 4f;
@@ -845,6 +870,11 @@ public class IngameCamera : WPFMonoBehaviour
 
 	private void EnforceCameraLimits(ref Vector3 newPos, ref float ortoSize)
 	{
+		if (ConstructionUI.FreeGridEnabled)
+		{
+			newPos.z = -15f;
+			return;
+		}
 		float num = (float)Screen.width / (float)Screen.height;
 		float a = this.m_cameraLimits.size.x / 2f / num;
 		float b = this.m_cameraLimits.size.y / 2f;
@@ -958,6 +988,8 @@ public class IngameCamera : WPFMonoBehaviour
 
 	private float m_cameraMaxZoom;
 
+	private float m_freeBuildMaxZoom;
+
 	private float m_cameraMinZoom;
 
 	protected IngameCamera.CameraState m_state;
@@ -989,12 +1021,50 @@ public class IngameCamera : WPFMonoBehaviour
 
 	private GameObject[] m_birdsCache;
 
-	// 自由建造模式：相机位置保存与平滑过渡
+	// 自由建造模式：相机位置保存与平滑过渡（按关卡隔离）
+	private static string m_currentLevelKeyPrefix = "";
 	private static Vector3 m_savedFreeBuildPosition;
 	private static bool m_hasSavedFreeBuildPosition;
 	private Vector3 m_freeBuildTargetPosition;
 	private bool m_transitioningToFreeBuildPosition;
 	private bool m_justExitedPreview;
+
+	// 自由建造关闭时拉回动画
+	private bool m_returningFromFreeBuild;
+	private Vector3 m_freeBuildReturnStart;
+	private float m_freeBuildReturnStartZoom;
+	private float m_freeBuildReturnProgress;
+
+	public void StartReturnFromFreeBuild()
+	{
+		this.m_returningFromFreeBuild = true;
+		this.m_freeBuildReturnStart = this.currentPos;
+		this.m_freeBuildReturnStartZoom = this.currentFOV;
+		this.m_freeBuildReturnProgress = 0f;
+	}
+
+	private static string GetFreeCamPrefsKey(string suffix)
+	{
+		return "FreeCam_" + m_currentLevelKeyPrefix + "_" + suffix;
+	}
+
+	private string GetCurrentLevelKeyPrefix()
+	{
+		if (Singleton<GameManager>.IsInstantiated())
+		{
+			string identifier = Singleton<GameManager>.Instance.CurrentLevelIdentifier;
+			if (!string.IsNullOrEmpty(identifier))
+				return identifier.Replace(".", "_").Replace("/", "_").Replace(":", "_");
+		}
+		// Fallback: use scene name
+		if (WPFMonoBehaviour.levelManager != null)
+		{
+			string sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+			if (!string.IsNullOrEmpty(sceneName))
+				return sceneName;
+		}
+		return "default";
+	}
 
 	private void OnDestroy()
 	{
@@ -1008,11 +1078,11 @@ public class IngameCamera : WPFMonoBehaviour
 
 	private void SaveFreeBuildPosition()
 	{
-		if (m_hasSavedFreeBuildPosition)
+		if (m_hasSavedFreeBuildPosition && !string.IsNullOrEmpty(m_currentLevelKeyPrefix))
 		{
-			PlayerPrefs.SetFloat("FreeCameraPosX", m_savedFreeBuildPosition.x);
-			PlayerPrefs.SetFloat("FreeCameraPosY", m_savedFreeBuildPosition.y);
-			PlayerPrefs.SetFloat("FreeCameraPosZ", m_savedFreeBuildPosition.z);
+			PlayerPrefs.SetFloat(GetFreeCamPrefsKey("X"), m_savedFreeBuildPosition.x);
+			PlayerPrefs.SetFloat(GetFreeCamPrefsKey("Y"), m_savedFreeBuildPosition.y);
+			PlayerPrefs.SetFloat(GetFreeCamPrefsKey("Z"), m_savedFreeBuildPosition.z);
 			PlayerPrefs.Save();
 		}
 	}

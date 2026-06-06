@@ -196,6 +196,10 @@ public class PartSelector : WPFMonoBehaviour, WidgetListener
 		foreach (ConstructionUI.PartDesc partDesc in this.m_partDescs)
 		{
 			BasePart part = partDesc.part;
+			if (part.m_constructionIconSprite == null)
+			{
+				continue;
+			}
 			GameObject gameObject = part.m_constructionIconSprite.gameObject;
 			bool flag = true;
 			int num = 0;

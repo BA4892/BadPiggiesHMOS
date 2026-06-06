@@ -1870,7 +1870,10 @@ public class Contraption : WPFMonoBehaviour
         }
         foreach (BasePart basePart3 in list)
         {
-            UnityEngine.Object.Destroy(basePart3.gameObject);
+            if (basePart3 != null && basePart3.gameObject != null)
+            {
+                UnityEngine.Object.Destroy(basePart3.gameObject);
+            }
         }
     }
 

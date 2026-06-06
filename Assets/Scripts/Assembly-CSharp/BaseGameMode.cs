@@ -342,7 +342,10 @@ public class BaseGameMode : GameMode
                 }
                 if (base.ContraptionProto.HasNightVision)
                 {
-                    this.levelManager.LightManager.ToggleNightVision();
+                    if (this.levelManager != null && this.levelManager.LightManager != null)
+                    {
+                        this.levelManager.LightManager.ToggleNightVision();
+                    }
                     base.ContraptionProto.HasNightVision = false;
                 }
                 base.ContraptionRunning.StartContraption();

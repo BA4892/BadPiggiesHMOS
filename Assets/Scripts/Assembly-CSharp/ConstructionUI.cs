@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 public class ConstructionUI : WPFMonoBehaviour
 {
- public static bool InfinitePartsEnabled { get; set; } = true;
+ public static bool InfinitePartsEnabled { get; set; } = false;
 
  public static bool FreeGridEnabled { get; set; } = false;
 
@@ -24,6 +24,7 @@ public class ConstructionUI : WPFMonoBehaviour
  public static void SetInfiniteParts(bool enabled)
  {
   InfinitePartsEnabled = enabled;
+  PlayerPrefs.SetInt("ConstructionUI_Infinite", enabled ? 1 : 0);
   if (WPFMonoBehaviour.levelManager != null && WPFMonoBehaviour.levelManager.ConstructionUI != null)
   {
    ConstructionUI constructionUI = WPFMonoBehaviour.levelManager.ConstructionUI;
@@ -57,6 +58,12 @@ public class ConstructionUI : WPFMonoBehaviour
    else
    {
     ui.ShrinkGridCells();
+    // 通知相机开始拉回动画
+    IngameCamera cam = UnityEngine.Object.FindObjectOfType<IngameCamera>();
+    if (cam != null)
+    {
+     cam.StartReturnFromFreeBuild();
+    }
    }
   }
  }
@@ -88,6 +95,13 @@ public class ConstructionUI : WPFMonoBehaviour
 
  private void ShrinkGridCells()
  {
+  // 复位自由建造时跟随相机偏移的网格，使其与关卡原始网格对齐
+  Transform gridTransform = base.transform.Find("Grid");
+  if (gridTransform != null)
+  {
+   gridTransform.localPosition = Vector3.zero;
+  }
+
   foreach (int key in this.m_extraCellKeys)
   {
    Transform cell;
@@ -277,7 +291,7 @@ public class ConstructionUI : WPFMonoBehaviour
 	private void Awake()
 	{
 		FreeGridEnabled = PlayerPrefs.GetInt("ConstructionUI_FreeGrid", 0) == 1;
-		InfinitePartsEnabled = PlayerPrefs.GetInt("ConstructionUI_Infinite", 1) == 1;
+		InfinitePartsEnabled = PlayerPrefs.GetInt("ConstructionUI_Infinite", 0) == 1;
 		OverlapEnabled = PlayerPrefs.GetInt("ConstructionUI_Overlap", 0) == 1;
 		EventManager.Connect<UIEvent>(new EventManager.OnEvent<UIEvent>(this.ReceiveUIEvent));
 		EventManager.Connect<CustomizePartUI.PartCustomizationEvent>(new EventManager.OnEvent<CustomizePartUI.PartCustomizationEvent>(this.OnPartCustomization));
@@ -290,7 +304,13 @@ public class ConstructionUI : WPFMonoBehaviour
 			this.m_parts.Add(transform);
 			BasePart component = gameObject.GetComponent<BasePart>();
 			int partTypeCount = WPFMonoBehaviour.levelManager.GetPartTypeCount(component.m_partType);
-			if (partTypeCount != 0 || this.m_purchasableParts.Contains(transform))
+			bool canAddPart = partTypeCount != 0 || this.m_purchasableParts.Contains(transform);
+			// 无限零件模式下，所有零件类型都可用（即使关卡未提供）
+			if (InfinitePartsEnabled)
+			{
+				canAddPart = true;
+			}
+			if (canAddPart)
 			{
 				Transform transform2 = UnityEngine.Object.Instantiate<Transform>(transform);
 				component = transform2.GetComponent<BasePart>();
@@ -314,8 +334,9 @@ public class ConstructionUI : WPFMonoBehaviour
 							partDesc.coordX = num;
 							partDesc.coordY = num2;
 							partDesc.useCount = 0;
-							partDesc.originalMaxCount = partTypeCount;
-							partDesc.maxCount = (InfinitePartsEnabled ? int.MaxValue : partTypeCount);
+							int effectiveCount = InfinitePartsEnabled ? int.MaxValue : partTypeCount;
+							partDesc.originalMaxCount = effectiveCount;
+							partDesc.maxCount = effectiveCount;
 							partDesc.customPartIndex = 0;
 							if (WPFMonoBehaviour.levelManager.m_sandbox && !(WPFMonoBehaviour.levelManager.CurrentGameMode is CakeRaceMode))
 							{
@@ -420,6 +441,7 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			base.gameObject.AddComponent<ContraptionIO>();
 		}
+		this.UpdatePlayButtonVisibility();
 	}
 
 	public void SetCurrentContraption()
@@ -454,6 +476,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			this.CancelDrag();
 		}
 		this.HandleDragging();
+		this.UpdatePlayButtonVisibility();
 	}
 
 	private void SetButtonPositions()
@@ -481,6 +504,17 @@ public class ConstructionUI : WPFMonoBehaviour
 	public void RefreshButtons()
 	{
 		this.partSelector.SetParts(this.m_partDescs);
+	}
+
+	// 当没有小猪时隐藏开始游戏按钮
+	private void UpdatePlayButtonVisibility()
+	{
+		if (this.playButton == null || this.m_contraption == null)
+		{
+			return;
+		}
+		bool hasPig = this.m_contraption.FindPig() != null;
+		this.playButton.SetActive(hasPig);
 	}
 
 	private void HandlePreviewSwipe()
@@ -597,6 +631,7 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			this.SetMoveButtonState(0, 1);
 		}
+		this.UpdatePlayButtonVisibility();
 	}
 
 	public void SetMoveButtonStates()
@@ -946,9 +981,9 @@ public class ConstructionUI : WPFMonoBehaviour
 				}
 			}
 		}
-		if (pointer.up && !this.IsOverGameUI())
+		if (pointer.up)
 		{
-			if (this.m_dragStarted && this.m_draggedElement == -1)
+			if (!this.IsOverGameUI() && this.m_dragStarted && this.m_draggedElement == -1)
 			{
 				Vector3 a2 = WPFMonoBehaviour.ScreenToZ0(this.m_dragStartPosition);
 				Vector3 vector2 = a2 - base.transform.position;
@@ -1039,37 +1074,40 @@ public class ConstructionUI : WPFMonoBehaviour
 					this.m_mouseOverCell.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f);
 				}
 			}
-			if (pointer.up && !this.IsOverGameUI())
+			if (pointer.up)
 			{
-				partDesc.customPartIndex = this.m_draggedElementCustomizationIndex;
-				this.AddMove();
-				if (WPFMonoBehaviour.levelManager.CanPlacePartAtGridCell(num4, num5) && this.m_contraption.CanPlaceSpecificPartAt(num4, num5, partDesc.part))
+				if (!this.IsOverGameUI())
 				{
-					if (this.m_draggingFromContraption || partDesc.useCount < partDesc.maxCount)
+					partDesc.customPartIndex = this.m_draggedElementCustomizationIndex;
+					this.AddMove();
+					if (WPFMonoBehaviour.levelManager.CanPlacePartAtGridCell(num4, num5) && this.m_contraption.CanPlaceSpecificPartAt(num4, num5, partDesc.part))
 					{
-						BasePart basePart5 = partDesc.part;
-						if (this.m_draggingFromContraption)
+						if (this.m_draggingFromContraption || partDesc.useCount < partDesc.maxCount)
 						{
-							basePart5 = WPFMonoBehaviour.gameData.GetCustomPart(basePart5.m_partType, this.m_draggedElementCustomizationIndex);
+							BasePart basePart5 = partDesc.part;
+							if (this.m_draggingFromContraption)
+							{
+								basePart5 = WPFMonoBehaviour.gameData.GetCustomPart(basePart5.m_partType, this.m_draggedElementCustomizationIndex);
+							}
+							BasePart basePart6 = this.SetPartAt(num4, num5, basePart5, true);
+							if (basePart6)
+							{
+								partDesc.useCount++;
+								EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
+								this.ContraptionPartChanged(num4, num5);
+								this.PlayPartPlacedSound();
+								EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(partDesc.part.m_partType, partDesc.part.m_partTier, basePart6.transform.position));
+							}
 						}
-						BasePart basePart6 = this.SetPartAt(num4, num5, basePart5, true);
-						if (basePart6)
+						else
 						{
-							partDesc.useCount++;
-							EventManager.Send<PartCountChanged>(new PartCountChanged(partDesc.part.m_partType, partDesc.CurrentCount));
-							this.ContraptionPartChanged(num4, num5);
-							this.PlayPartPlacedSound();
-							EventManager.Send<PartPlacedEvent>(new PartPlacedEvent(partDesc.part.m_partType, partDesc.part.m_partTier, basePart6.transform.position));
+							this.PlayRemoveSound();
 						}
 					}
 					else
 					{
 						this.PlayRemoveSound();
 					}
-				}
-				else
-				{
-					this.PlayRemoveSound();
 				}
 				this.SetDraggedElement(-1);
 			}
@@ -1091,6 +1129,7 @@ public class ConstructionUI : WPFMonoBehaviour
 				if (flag2)
 				{
 					this.AddMove();
+					this.m_justPlacedSelectedPart = true;
 				}
 			}
 			else if (basePart7 && basePart7.CanEncloseParts() && partDesc2.part.CanBeEnclosed() && pointer.up && (!basePart7.enclosedPart || partDesc2.part.m_partType != basePart7.enclosedPart.m_partType) && partDesc2.useCount < partDesc2.maxCount)
@@ -1100,6 +1139,15 @@ public class ConstructionUI : WPFMonoBehaviour
 				{
 					this.AddMove();
 				}
+			}
+			else if (pointer.up && !this.m_justPlacedSelectedPart)
+			{
+				this.m_selectedElement = -1;
+				this.partSelector.ResetSelection();
+			}
+			else if (pointer.up)
+			{
+				this.m_justPlacedSelectedPart = false;
 			}
 		}
 		if (pointer.secondaryDown)
@@ -1466,6 +1514,8 @@ public class ConstructionUI : WPFMonoBehaviour
 	protected int m_flipCount;
 
 	protected int m_selectedElement = -1;
+
+	private bool m_justPlacedSelectedPart;
 
 	protected BasePart.GridRotation draggedPartRotation;
 

@@ -652,7 +652,7 @@ public class CheatsUtility : WPFMonoBehaviour
 		{
 			Singleton<GameManager>.Instance.LoadMainMenu(false);
 		}
-		GUI.skin = null;
+		GUI.skin = this.cheatSkin;
 	}
 
 	private void UnlockParts(BasePart.PartTier tier)
