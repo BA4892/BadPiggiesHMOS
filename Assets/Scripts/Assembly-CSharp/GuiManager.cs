@@ -358,7 +358,7 @@ public class GuiManager : Singleton<GuiManager>
 		}
 		if (touching)
 		{
-			if (widget != null && focus.mouseOver != widget && (focus.target == null || focus.target == widget))
+			if (widget != null && focus.mouseOver != widget && (focus.target == widget || (focus.target == null && !pointer.dragging)))
 			{
 				if (focus.mouseOver != null)
 				{

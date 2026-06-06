@@ -420,6 +420,23 @@ public class ContraptionIO : WPFMonoBehaviour
 		ConstructionUI.BlockInput = block;
 	}
 
+	/// <summary>
+	/// 判断屏幕坐标是否点击在 ContraptionIO 的按钮区域上，
+	/// 用于 ConstructionUI.HandleDragging 在 Update 阶段提前屏蔽网格交互。
+	/// </summary>
+	public static bool IsPointerOverButton(Vector2 screenPos)
+	{
+		// 调用方在 OnGUI 外无法获取实例 m_guiScale，用估算值
+		// 按钮至少 60px + margin 10px，猜测 m_guiScale 最小值 1.0
+		float btnSize = 60f;
+		float margin = 10f;
+		float cx = (float)Screen.width - btnSize - margin;
+		float cy = ((float)Screen.height - btnSize * 2f - margin) / 2f;
+		Rect vehicleBtn = new Rect(cx, cy, btnSize, btnSize);
+		Rect buildBtn = new Rect(cx, cy + btnSize + margin, btnSize, btnSize);
+		return vehicleBtn.Contains(screenPos) || buildBtn.Contains(screenPos);
+	}
+
 	private static string SanitizeFileName(string name)
 	{
 		if (string.IsNullOrEmpty(name)) return "";

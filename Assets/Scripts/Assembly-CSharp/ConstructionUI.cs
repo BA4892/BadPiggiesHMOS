@@ -980,6 +980,12 @@ public class ConstructionUI : WPFMonoBehaviour
 		{
 			return;
 		}
+		// 点击 ContraptionIO 按钮时屏蔽网格交互，防止误放置零件
+		GuiManager.Pointer pointer2 = GuiManager.GetPointer();
+		if (ContraptionIO.IsPointerOverButton((Vector2)pointer2.position))
+		{
+			return;
+		}
 		GuiManager.Pointer pointer = GuiManager.GetPointer();
 		int constructionUiRows = this.m_partDescs.Count / this.m_itemsPerRow + ((this.m_partDescs.Count % this.m_itemsPerRow != 0) ? 1 : 0);
 		WPFMonoBehaviour.levelManager.m_constructionUiRows = constructionUiRows;
@@ -1144,7 +1150,7 @@ public class ConstructionUI : WPFMonoBehaviour
 			int num7 = Mathf.RoundToInt(vector6.y);
 			BasePart basePart7 = this.m_contraption.FindPartAt(num6, num7);
 			bool isDragPlace = (this.m_allowDragPlacement && pointer.dragging) && (num6 != this.m_lastDragPlaceX || num7 != this.m_lastDragPlaceY);
-			if ((!basePart7 || (ConstructionUI.OverlapEnabled && isDragPlace)) && (pointer.down || isDragPlace) && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
+			if ((!basePart7 || (ConstructionUI.OverlapEnabled && isDragPlace && !this.m_dragStarted)) && (pointer.down || isDragPlace) && partDesc2.useCount < partDesc2.maxCount && !this.IsOverGameUI())
 			{
 				this.m_lastDragPlaceX = num6;
 				this.m_lastDragPlaceY = num7;
