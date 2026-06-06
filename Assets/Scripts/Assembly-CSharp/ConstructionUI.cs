@@ -1111,7 +1111,7 @@ public class ConstructionUI : WPFMonoBehaviour
 					this.AddMove();
 					if (WPFMonoBehaviour.levelManager.CanPlacePartAtGridCell(num4, num5) && this.m_contraption.CanPlaceSpecificPartAt(num4, num5, partDesc.part))
 					{
-						if (this.m_draggingFromContraption || partDesc.useCount < partDesc.maxCount)
+						if (this.m_draggingFromContraption || partDesc.useCount <= partDesc.maxCount)
 						{
 							BasePart basePart5 = partDesc.part;
 							if (this.m_draggingFromContraption)
