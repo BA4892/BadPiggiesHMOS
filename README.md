@@ -73,4 +73,4 @@ This branch adds the following modifications to the original game:
 | **Unlimited Super Blueprints** | Use Super Blueprints an unlimited number of times for free; no purchases or consumption required |
 | **Double-Click to Exit Free Exploration** | The double-click exit behavior has been removed; only
 
-Translated with DeepL.com (free version)
+
