@@ -89,7 +89,7 @@ public class ContraptionIO : WPFMonoBehaviour
 		float py = (Screen.height - panelH) / 2f;
 
 		GUI.Box(new Rect(0f, 0f, Screen.width, Screen.height), "");
-		GUI.Box(new Rect(px, py, panelW, panelH), "建造选项");
+		GUI.Box(new Rect(px, py, panelW, panelH), "菜单");
 
 		switch (this.m_panelMode)
 		{
