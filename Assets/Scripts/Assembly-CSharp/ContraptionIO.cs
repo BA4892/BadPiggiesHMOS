@@ -52,7 +52,9 @@ public class ContraptionIO : WPFMonoBehaviour
    this.m_skin.button.fontSize = fontSize;
    this.m_skin.label.fontSize = fontSize;
    this.m_skin.textField.fontSize = fontSize;
+   this.m_skin.box.fontSize = fontSize;
    this.m_skin.button.wordWrap = true;
+   this.m_skin.box.wordWrap = true;
    this.m_skinInitialized = true;
   }
 
